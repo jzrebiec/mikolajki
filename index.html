@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Losowanie mikołajkowe</title>
+<meta name="description" content="Losowanie prezentów na Mikołajki dla rodziny i znajomych: uczestnicy, wykluczenia, osobny link i PIN dla każdego. Wyników nie widzi nikt poza obdarowującym, nawet organizator.">
+<meta property="og:title" content="Losowanie mikołajkowe">
+<meta property="og:description" content="Otwórz swój link, wpisz PIN i zobacz, komu kupujesz prezent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, family occasion: warm but tidy
+   IDEA a gift tag tied to a wrapped present; the organizer fills tags, each person unwraps their own
+   PICTURE organizer: the exclusion grid and the row of tags; participant: a large present that opens
+   COLOUR pine green field, paper white, ribbon red accent, a little gold string
+   TYPE Young Serif titles + Inter text
+   LAYOUT laptop: band, then people | grid side by side, tags full width; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a15);--ink:light-dark(#10241c,#eaf2ee);--mute:light-dark(#53685f,#9db3a9);--pine:light-dark(#0f4a36,#0a2b20);--pine2:light-dark(#156046,#10392b);--red:light-dark(#c8243a,#ff6172);--gold:#e3b649;--line:light-dark(#d8e3de,#263b33);--panel:light-dark(#f3f7f5,#12241d);--field:light-dark(#ffffff,#0b1813)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:24px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--pine);color:#f4faf6;position:relative;overflow:hidden}
+.top p{margin:8px 0 0;max-width:62ch;color:#cfe3d9}
+.top .wrap{position:relative;display:flex;flex-wrap:wrap;gap:20px;align-items:end;justify-content:space-between}
+.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stat{display:flex;gap:24px;font-size:14px;color:#cfe3d9}
+.back{position:absolute;top:12px;left:12px;background:transparent;color:#fff;border-color:rgb(255 255 255/.4);z-index:2}
+.stat b{display:block;font:28px/1 "Young Serif",serif;color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h2{margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.sample{font-size:13px;color:var(--mute);margin-top:10px}
+.person{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 44px;gap:8px;margin-bottom:8px}
+input,textarea{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;min-height:44px}
+textarea{resize:vertical;min-height:70px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.x{padding:0;width:44px;font-size:20px;color:var(--mute)}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1}
+.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;font-size:17px;padding:0 24px;min-height:52px}
+.primary:hover{filter:brightness(1.08);border-color:var(--red)}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:3px;font-size:14px}
+.mx th{font-weight:500;color:var(--mute);white-space:nowrap}
+.mx thead th{height:96px;vertical-align:bottom;padding:0 0 6px}
+.mx thead th span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;max-height:90px;overflow:hidden;text-overflow:ellipsis}
+.mx tbody th{text-align:right;padding-right:8px;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.mx td{padding:0}
+.cell{width:34px;height:34px;min-height:34px;padding:0;border-radius:7px;font-size:16px;font-weight:600}
+.cell.on{background:var(--red);border-color:var(--red);color:#fff}
+.cell.self{background:transparent;border-style:dashed;color:var(--mute);cursor:default}
+.mx .cnt{color:var(--mute);font-size:13px;padding-left:8px;white-space:nowrap}
+.mx .cnt.bad{color:var(--red);font-weight:600}
+.opts{display:grid;gap:14px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+label.lab{font-size:14px;font-weight:500;display:block;margin-bottom:6px}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.msg{font-size:15px}
+.msg.err{color:var(--red);font-weight:500}
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:16px}
+.tag{position:relative;background:var(--field);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:18px 18px 16px 34px}
+.tag::before{content:"";position:absolute;left:12px;top:22px;width:10px;height:10px;border-radius:50%;border:2px solid var(--gold);background:var(--bg)}
+.tag h3{font:22px/1.15 "Young Serif",serif;margin:0 0 2px}
+.tag .pin{font-size:14px;color:var(--mute);margin-bottom:12px}
+.tag .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tag .btns button{font-size:14px;min-height:40px;padding:0 12px}
+.tag .btns .main{background:var(--pine2);border-color:var(--pine2);color:#fff}
+.warn{background:color-mix(in srgb,var(--red) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--red) 45%,var(--bg));border-radius:12px;padding:12px 16px;margin-top:16px}
+.empty{color:var(--mute);padding:20px 0}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;transition:transform .25s;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{transform:translateX(-50%)}
+.toast textarea{margin-top:8px;color:var(--ink);font-size:14px}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+.dlg.show{display:flex}
+.dlg .card{background:var(--bg);max-width:440px;width:100%}
+.dlg p{margin:8px 0 18px}
+.dlg .go{justify-content:flex-end}
+/* views */
+#land,#org,#reveal{display:none}
+body.v-land #land,body.v-org #org,body.v-r #reveal{display:block}
+body.v-r{background:var(--pine)}
+html:has(body.v-r),body.v-r{height:100%}
+/* landing */
+.nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;position:relative}
+.logo{font:22px/1 "Young Serif",serif;color:#fff;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;background:var(--red);color:#fff;font-weight:600;font-size:17px;text-decoration:none;border:1px solid var(--red)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:rgb(255 255 255/.45);min-height:44px;font-size:15px;padding:0 16px}
+.btn:focus-visible,.logo:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:var(--pine);color:#f4faf6;position:relative;overflow:hidden;padding-bottom:0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;max-width:1240px;margin:clamp(24px,5vw,56px) auto 0;position:relative}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.02;color:#fff}
+.hero .lead{font-size:18px;color:#cfe3d9;max-width:34ch;margin:16px 0 28px}
+.hcta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding-bottom:clamp(28px,5vw,64px)}
+.hcta small{color:#cfe3d9;font-size:14px}
+.scene{width:100%;height:auto;display:block}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1240px;margin:20px auto 0}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:22px 22px 22px 40px;position:relative}
+.step::before{content:"";position:absolute;left:14px;top:28px;width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);background:var(--bg)}
+.step h3{font:22px/1.15 "Young Serif",serif;margin:0 0 8px}
+.step p{margin:0;color:var(--mute)}
+.sec h2{font-size:clamp(28px,4vw,38px);max-width:1240px;margin:0 auto}
+.priv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;max-width:1240px;margin:24px auto 0}
+.priv div{border-top:2px solid var(--red);padding-top:14px}
+.priv b{display:block;font-size:17px;margin-bottom:4px}
+.priv p{margin:0;color:var(--mute)}
+.cta{background:var(--red);color:#fff;text-align:left}
+.cta .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.cta h2{color:#fff;font-size:clamp(26px,4vw,36px)}
+.cta .btn{background:#fff;color:#a01b2e;border-color:#fff}
+.lost{max-width:1240px;margin:0 auto}
+.lost summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.lost form{max-width:560px}
+.lost .msg{color:var(--red)}
+.orgbar{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1240px;margin:0 auto 20px;position:relative}
+@media(max-width:800px){.hgrid{grid-template-columns:minmax(0,1fr)}.scene{max-width:460px;margin:0 auto}.steps{grid-template-columns:minmax(0,1fr)}.priv{grid-template-columns:minmax(0,1fr)}}
+/* participant view */
+#reveal{min-height:100%;background:var(--pine);color:#f4faf6;position:relative;overflow:hidden}
+.rv{position:relative;max-width:560px;margin:0 auto;padding:clamp(28px,6vh,64px) 20px 40px;text-align:center}
+.rv h1{color:#fff}
+.rv p{color:#cfe3d9;margin:10px 0 0}
+.gift{width:min(320px,80vw);height:auto;display:block;margin:20px auto 0;overflow:visible}
+.lid{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-origin:160px 150px}
+.open .lid{transform:translate(70px,-120px) rotate(18deg)}
+.result{display:none;background:#fffdf7;color:#10241c;border-radius:16px;padding:22px 20px;margin:-60px auto 0;position:relative;max-width:420px;box-shadow:0 10px 0 rgb(0 0 0/.18)}
+.open .result{display:block;animation:up .6s .3s both}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.result small{color:#53685f;font-size:15px}
+.result .who{font:clamp(34px,9vw,52px)/1.05 "Young Serif",serif;margin:6px 0 4px;overflow-wrap:anywhere}
+.result .box{text-align:left;background:#f1f6f3;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.result .box b{display:block;font-size:13px;color:#53685f;font-weight:600;margin-bottom:2px}
+.pinf{display:flex;gap:8px;justify-content:center;margin-top:20px}
+.pinf input{width:11ch;text-align:center;font-size:24px;letter-spacing:.2em;background:#fff;color:#10241c;border:0}
+.open .pinf,.open .ask{display:none}
+.rv .msg.err{color:#ffb3bb}
+.rv .hide{margin-top:16px;background:transparent;color:#fff;border-color:rgb(255 255 255/.4)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.person{grid-template-columns:minmax(0,1fr) 44px}.person .w{grid-column:1/2;grid-row:2}.stat{gap:16px}}
+@media(prefers-reduced-motion:reduce){.lid,.toast{transition:none}.open .result{animation:none}}
+</style>
+</head>
+<body class="v-land">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gsh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+    <symbol id="gb" viewBox="0 0 200 200">
+      <rect x="12" y="82" width="176" height="116" rx="5" style="fill:var(--c)"/>
+      <rect x="12" y="82" width="176" height="116" rx="5" fill="url(#gsh)"/>
+      <rect x="88" y="82" width="24" height="116" style="fill:var(--r)"/>
+      <rect x="12" y="82" width="176" height="12" fill="rgb(0 0 0/.16)"/>
+      <rect x="2" y="54" width="196" height="32" rx="5" style="fill:var(--c)"/>
+      <rect x="2" y="54" width="196" height="7" rx="3" fill="rgb(255 255 255/.2)"/>
+      <rect x="88" y="54" width="24" height="32" style="fill:var(--r)"/>
+      <path d="M100 54c-16-32-58-36-55-13 3 15 34 15 55 13z" style="fill:var(--r)"/>
+      <path d="M100 54c16-32 58-36 55-13-3 15-34 15-55 13z" style="fill:var(--r)" opacity=".85"/>
+      <circle cx="100" cy="52" r="9" style="fill:var(--r)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="land">
+  <header class="hero band">
+    <svg class="snow" id="snow0" aria-hidden="true"></svg>
+    <nav class="nav"><a class="logo" href="#">Mikołajki</a><a class="btn ghost" href="#organizuj" id="navCta">Zorganizuj losowanie</a></nav>
+    <div class="hgrid">
+      <div>
+        <h1>Kto kupuje prezent komu? Niech zdecyduje los.</h1>
+        <p class="lead">Wpisz rodzinę, zaznacz, kto kogo nie może wylosować, i roześlij linki. Każdy zobaczy tylko swój los, nawet Ty nie zajrzysz do cudzych.</p>
+        <div class="hcta"><a class="btn" href="#organizuj" id="heroCta">Zorganizuj losowanie</a><small>Bez kont i bez zapisów</small></div>
+      </div>
+      <svg class="scene" viewBox="0 0 520 380" aria-hidden="true">
+        <ellipse cx="270" cy="392" rx="330" ry="70" fill="#eef5f1"/>
+        <ellipse cx="270" cy="392" rx="330" ry="70" fill="#fff" opacity=".6" transform="translate(0 6)"/>
+        <ellipse cx="150" cy="340" rx="90" ry="10" fill="rgb(0 0 0/.12)"/>
+        <ellipse cx="320" cy="345" rx="130" ry="12" fill="rgb(0 0 0/.14)"/>
+        <ellipse cx="460" cy="340" rx="60" ry="8" fill="rgb(0 0 0/.12)"/>
+        <use href="#gb" x="40" y="130" width="210" height="210" style="--c:#f3efe6;--r:#c8243a"/>
+        <use href="#gb" x="190" y="60" width="270" height="290" style="--c:#c8243a;--r:#e3b649"/>
+        <use href="#gb" x="395" y="215" width="125" height="125" style="--c:#2f8f66;--r:#f3efe6"/>
+        <path d="M325 196c-14 30-30 44-56 52" fill="none" stroke="#e3b649" stroke-width="2.5"/>
+        <g transform="rotate(-10 250 262)">
+          <path d="M214 238h78l16 24-16 24h-78z" fill="#fffdf7"/>
+          <circle cx="290" cy="262" r="5" fill="none" stroke="#e3b649" stroke-width="2.5"/>
+          <text x="226" y="270" font-family="Young Serif, Georgia, serif" font-size="22" fill="#10241c">dla: ?</text>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <section class="band sec" aria-labelledby="hHow">
+    <h2 id="hHow">Jak to działa</h2>
+    <div class="steps">
+      <div class="step"><h3>Wpisz uczestników</h3><p>Imiona i, jeśli chcesz, podpowiedzi prezentowe. Zaznacz w siatce, kto kogo nie może wylosować, np. małżonków albo zeszłoroczne pary.</p></div>
+      <div class="step"><h3>Kliknij „Losuj”</h3><p>Strona dobiera pary tak, żeby nikt nie trafił na siebie ani na wykluczoną osobę. Może też unikać par, w których dwie osoby losują siebie nawzajem.</p></div>
+      <div class="step"><h3>Roześlij linki i PIN-y</h3><p>Każdy dostaje link w wiadomości, a PIN osobno. Po wpisaniu PIN-u prezent się otwiera i widać, komu kupujesz.</p></div>
+    </div>
+  </section>
+
+  <section class="band sec" aria-labelledby="hPriv" style="padding-top:0">
+    <h2 id="hPriv">Tajemnica zostaje tajemnicą</h2>
+    <div class="priv">
+      <div><b>Organizator nie widzi wyników</b><p>Po losowaniu widzisz tylko imiona i przyciski do kopiowania. Par nie pokazujemy nigdzie.</p></div>
+      <div><b>Każdy los jest zaszyfrowany</b><p>Wynik siedzi w linku, zamknięty 6-cyfrowym PIN-em tej jednej osoby. Bez PIN-u link nic nie zdradza.</p></div>
+      <div><b>Nic nie trafia na serwer</b><p>Losowanie odbywa się w Twojej przeglądarce. Lista osób zostaje tylko na Twoim urządzeniu.</p></div>
+      <div><b>Podpowiedzi dla obdarowującego</b><p>Życzenia danej osoby zobaczy tylko ten, kto ją wylosował, razem z Twoją notką o budżecie i terminie.</p></div>
+    </div>
+  </section>
+
+  <section class="cta band"><div class="in"><h2>Wigilia się zbliża. Rozlosujmy prezenty.</h2><a class="btn" href="#organizuj">Zorganizuj losowanie</a></div></section>
+
+  <footer class="band" style="padding-block:20px">
+    <details class="lost">
+      <summary>Link z losem się nie otwiera? Wklej go tutaj</summary>
+      <form id="haveF"><div class="add"><input id="haveI" autocomplete="off" placeholder="Wklej link albo kod los-…" aria-label="Link albo kod losu"><button type="submit">Otwórz los</button></div><p class="msg" id="haveMsg"></p></form>
+    </details>
+  </footer>
+</div>
+
+<div id="org">
+  <header class="top band">
+    <svg class="snow" id="snow1" aria-hidden="true"></svg>
+    <div class="orgbar"><a class="logo" href="#">← Mikołajki</a></div>
+    <div class="wrap">
+      <div>
+        <h1>Losowanie mikołajkowe</h1>
+        <p>Wpisz uczestników i kto kogo nie może wylosować. Każdy dostanie własny link i PIN, a wyników nie zobaczy nikt poza nim.</p>
+      </div>
+      <div class="stat"><div><b id="sN">0</b>osób</div><div><b id="sE">0</b>wykluczeń</div></div>    </div>
+  </header>
+  <main class="band">
+    <div class="wrap grid">
+      <section class="card" aria-labelledby="hP">
+        <h2 id="hP">Uczestnicy</h2>
+        <p class="hint">Życzenia zobaczy tylko osoba, która wylosuje daną osobę.</p>
+        <div id="people"></div>
+        <form class="add" id="addF"><input id="addN" placeholder="Imię nowej osoby" autocomplete="off" maxlength="40"><button type="submit">Dodaj</button></form>
+        <p class="sample" id="sampleNote">Na start wpisałem przykładowe osoby. Zmień je na swoje albo wyczyść listę na dole strony.</p>
+      </section>
+      <section class="card" aria-labelledby="hX">
+        <h2 id="hX">Wykluczenia</h2>
+        <p class="hint">Wiersz losuje, kolumna jest obdarowana. Kliknij kratkę, żeby zabronić tej pary (działa w jedną stronę).</p>
+        <div class="scroll"><table class="mx" id="mx"></table></div>
+        <div class="opts">
+          <label class="chk"><input type="checkbox" id="noMut"> Bez wzajemnych par (A losuje B i B losuje A)</label>
+          <div><label class="lab" for="note">Notka od organizatora (opcjonalnie, widzą ją wszyscy)</label><textarea id="note" maxlength="300" placeholder="np. limit 100 zł, wymiana 24.12 u babci"></textarea></div>
+          <div class="go"><button class="primary" id="drawB">Losuj</button><span class="msg" id="drawMsg"></span></div>
+        </div>
+      </section>
+    </div>
+    <section class="wrap" id="res" style="margin-top:32px" aria-labelledby="hR">
+      <h2 id="hR">Losy do wysłania</h2>
+      <div id="resBody"></div>
+    </section>
+  </main>
+  <footer class="band foot"><span>Dane zapisują się tylko w tej przeglądarce. Wyniki są zaszyfrowane PIN-em każdej osoby.</span><button id="clearB">Wyczyść wszystko</button></footer>
+</div>
+
+<div id="reveal">
+  <svg class="snow" id="snow2" aria-hidden="true"></svg>
+  <button class="back" id="backB">← Wróć</button>
+  <div class="rv" id="rv">
+    <h1 id="rvT">Twój los</h1>
+    <p class="ask" id="rvP">Wpisz 6-cyfrowy PIN, który dostałeś osobno.</p>
+    <svg class="gift" viewBox="0 0 320 300" aria-hidden="true">
+      <ellipse cx="160" cy="288" rx="130" ry="10" fill="rgb(0 0 0/.22)"/>
+      <rect x="40" y="150" width="240" height="135" rx="6" fill="#c8243a"/>
+      <rect x="40" y="150" width="240" height="135" rx="6" fill="url(#sh)"/>
+      <rect x="146" y="150" width="28" height="135" fill="#e3b649"/>
+      <rect x="40" y="150" width="240" height="14" fill="rgb(0 0 0/.18)"/>
+      <g class="lid">
+        <rect x="28" y="112" width="264" height="42" rx="6" fill="#d8344a"/>
+        <rect x="28" y="112" width="264" height="8" rx="4" fill="rgb(255 255 255/.18)"/>
+        <rect x="146" y="112" width="28" height="42" fill="#f0c65c"/>
+        <path d="M160 112c-20-38-70-44-66-16 3 18 40 18 66 16z" fill="#e3b649"/>
+        <path d="M160 112c20-38 70-44 66-16-3 18-40 18-66 16z" fill="#d1a23a"/>
+        <circle cx="160" cy="110" r="11" fill="#f0c65c"/>
+      </g>
+      <defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
+    </svg>
+    <div class="result" id="result" aria-live="polite">
+      <small>Kupujesz prezent dla</small>
+      <div class="who" id="who"></div>
+      <div class="box" id="wish" hidden><b>Podpowiedzi</b><span></span></div>
+      <div class="box" id="rnote" hidden><b>Od organizatora</b><span></span></div>
+    </div>
+    <form class="pinf" id="pinF"><input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="PIN"><button class="primary" type="submit">Odpakuj</button></form>
+    <p class="msg" id="pinMsg"></p>
+    <button class="hide" id="hideB" hidden>Ukryj</button>
+  </div>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><h2 id="dlgT">Na pewno?</h2><p id="dlgP"></p><div class="go"><button id="dlgNo">Anuluj</button><button class="primary" id="dlgOk">OK</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const BASE = '';
+const ITER = 150000;
+const KEY = 'mikolajki.v1';
+const A = 'abcdefghijklmnopqrstuvwxyz234567';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const te = new TextEncoder(), td = new TextDecoder();
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+const b32e = u8 => { let s = '', v = 0, b = 0; for (const x of u8) { v = (v << 8) | x; b += 8; while (b >= 5) { s += A[(v >>> (b - 5)) & 31]; b -= 5; } v &= (1 << b) - 1; } if (b > 0) s += A[(v << (5 - b)) & 31]; return s; };
+const b32d = s => { let v = 0, b = 0; const o = []; for (const c of s) { const i = A.indexOf(c); if (i < 0) throw new Error('bad'); v = (v << 5) | i; b += 5; if (b >= 8) { o.push((v >>> (b - 8)) & 255); b -= 8; v &= (1 << b) - 1; } } return new Uint8Array(o); };
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const newPin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+async function dkey(pin, salt) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+}
+async function seal(obj, pin) {
+  const salt = rnd(16), iv = rnd(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await dkey(pin, salt), te.encode(JSON.stringify(obj))));
+  const all = new Uint8Array(28 + ct.length); all.set(salt); all.set(iv, 16); all.set(ct, 28);
+  return b32e(all);
+}
+async function unseal(tok, pin) {
+  const all = b32d(tok);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: all.slice(16, 28)}, await dkey(pin, all.slice(0, 16)), all.slice(28));
+  return JSON.parse(td.decode(pt));
+}
+
+// draw: randomized backtracking, most constrained giver first
+function solve(ids, banned, noMut) {
+  const n = ids.length, res = {}, taken = new Set(); let steps = 0;
+  const opts = g => ids.filter(r => r !== g && !taken.has(r) && !banned(g, r) && !(noMut && res[r] === g));
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const go = () => {
+    if (++steps > 300000) throw new Error('limit');
+    const left = ids.filter(g => !(g in res));
+    if (!left.length) return true;
+    let best = null, bo = null;
+    for (const g of shuffle(left.slice())) { const o = opts(g); if (!bo || o.length < bo.length) { best = g; bo = o; } if (!o.length) return false; }
+    for (const r of shuffle(bo)) { res[best] = r; taken.add(r); if (go()) return true; delete res[best]; taken.delete(r); }
+    return false;
+  };
+  try { return go() && Object.keys(res).length === n ? res : null; } catch { return null; }
+}
+
+const sample = () => {
+  const P = [['Ania','książki kryminalne, ciepłe skarpety'],['Bartek','coś do kawy, gry planszowe'],['Kasia',''],['Tomek','narzędzia, latarka czołowa'],['Babcia Zosia','herbata, krzyżówki'],['Dziadek Henryk',''],['Ola','farby akrylowe, notes']];
+  const people = P.map(([name, wish]) => ({id: uid(), name, wish}));
+  const by = n => people.find(p => p.name === n).id;
+  const ex = {};
+  [['Ania','Bartek'],['Bartek','Ania'],['Kasia','Tomek'],['Tomek','Kasia'],['Babcia Zosia','Dziadek Henryk'],['Dziadek Henryk','Babcia Zosia'],['Ola','Ania']].forEach(([a, b]) => ex[by(a) + '>' + by(b)] = 1);
+  return {people, ex, noMut: true, note: 'Limit 100 zł, wymiana prezentów 24.12 po kolacji.', draw: null, sample: true};
+};
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || sample(); } catch { S = sample(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const sig = () => JSON.stringify([S.people, Object.keys(S.ex).filter(k => S.ex[k]).sort(), S.noMut, S.note]);
+const name = id => (S.people.find(p => p.id === id) || {}).name || '';
+const banned = (g, r) => !!S.ex[g + '>' + r];
+
+function stats() {
+  $('#sN').textContent = S.people.length;
+  const ids = new Set(S.people.map(p => p.id));
+  $('#sE').textContent = Object.keys(S.ex).filter(k => { const [a, b] = k.split('>'); return S.ex[k] && ids.has(a) && ids.has(b); }).length;
+  $('#sampleNote').hidden = !S.sample;
+}
+function renderPeople() {
+  $('#people').innerHTML = S.people.length ? S.people.map(p => `<div class="person" data-id="${p.id}"><input class="n" value="${esc(p.name)}" maxlength="40" aria-label="Imię" id="n-${p.id}"><input class="w" value="${esc(p.wish)}" maxlength="200" placeholder="Życzenia (opcjonalnie)" aria-label="Życzenia: ${esc(p.name)}" id="w-${p.id}"><button class="x" aria-label="Usuń ${esc(p.name)}">×</button></div>`).join('') : '<p class="empty">Nikogo jeszcze nie ma. Dodaj co najmniej 3 osoby.</p>';
+}
+function renderMx() {
+  const P = S.people;
+  if (P.length < 2) { $('#mx').innerHTML = ''; return; }
+  const head = '<thead><tr><th></th>' + P.map(p => `<th scope="col"><span>${esc(p.name || '?')}</span></th>`).join('') + '<th></th></tr></thead>';
+  const body = P.map(g => {
+    let ok = 0;
+    const cells = P.map(r => {
+      if (g.id === r.id) return '<td><button class="cell self" disabled aria-label="Ta sama osoba">·</button></td>';
+      const on = banned(g.id, r.id); if (!on) ok++;
+      return `<td><button class="cell${on ? ' on' : ''}" data-k="${g.id}>${r.id}" aria-pressed="${on}" aria-label="${esc(g.name)} nie losuje ${esc(r.name)}">${on ? '×' : ''}</button></td>`;
+    }).join('');
+    return `<tr><th scope="row">${esc(g.name || '?')}</th>${cells}<td class="cnt${ok ? '' : ' bad'}">${ok ? ok + ' do wyboru' : 'brak opcji'}</td></tr>`;
+  }).join('');
+  $('#mx').innerHTML = head + '<tbody>' + body + '</tbody>';
+}
+function renderRes() {
+  const D = S.draw, el = $('#resBody');
+  if (!D) { el.innerHTML = '<p class="empty">Po losowaniu pojawi się tu karteczka dla każdej osoby z linkiem i PIN-em do wysłania. Wyników nie zobaczysz.</p>'; return; }
+  const stale = D.sig !== sig();
+  el.innerHTML = (stale ? '<div class="warn"><b>Dane zmieniły się po losowaniu.</b> Te linki pokazują stare wyniki. Wylosuj ponownie i wyślij wszystkim nowe linki i PIN-y.</div>' : '') +
+    `<p class="hint" style="margin-top:12px">Wylosowano ${esc(D.when)}. Wyślij każdemu wiadomość z linkiem, a PIN inną drogą (osobny SMS albo ustnie).</p>` +
+    '<div class="tags">' + D.items.map((it, i) => `<div class="tag"><h3>${esc(it.name)}</h3><div class="pin">PIN: ${esc(it.pin)}</div><div class="btns"><button class="main" data-c="msg" data-i="${i}">Kopiuj wiadomość</button><button data-c="link" data-i="${i}">Kopiuj link</button><button data-c="pin" data-i="${i}">Kopiuj PIN</button></div></div>`).join('') + '</div>';
+}
+const all = () => { stats(); renderPeople(); renderMx(); renderRes(); $('#noMut').checked = S.noMut; $('#note').value = S.note; };
+const changed = (mx = true) => { S.sample = false; save(); stats(); if (mx) renderMx(); renderRes(); };
+
+// dialog + toast
+let dlgRes = null;
+const ask = (title, text, ok) => new Promise(res => { $('#dlgT').textContent = title; $('#dlgP').textContent = text; $('#dlgOk').textContent = ok; $('#dlg').classList.add('show'); dlgRes = res; $('#dlgOk').focus(); });
+const closeDlg = v => { $('#dlg').classList.remove('show'); if (dlgRes) dlgRes(v); dlgRes = null; };
+$('#dlgOk').onclick = () => closeDlg(true);
+$('#dlgNo').onclick = () => closeDlg(false);
+$('#dlg').addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(false); });
+let tt;
+const toast = (text, manual) => { const t = $('#toast'); t.textContent = text; if (manual) { const a = document.createElement('textarea'); a.value = manual; a.readOnly = true; t.append(a); setTimeout(() => a.select(), 50); } t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), manual ? 12000 : 2200); };
+async function copy(text, label) {
+  try { await navigator.clipboard.writeText(text); toast(label + ' skopiowano'); return; } catch {}
+  try { const a = document.createElement('textarea'); a.value = text; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (ok) { toast(label + ' skopiowano'); return; } } catch {}
+  toast('Nie udało się skopiować. Zaznacz tekst poniżej:', text);
+}
+
+// organizer events
+$('#people').addEventListener('input', e => {
+  const row = e.target.closest('.person'); if (!row) return;
+  const p = S.people.find(x => x.id === row.dataset.id);
+  if (e.target.classList.contains('n')) { p.name = e.target.value; changed(true); } else { p.wish = e.target.value; changed(false); }
+});
+$('#people').addEventListener('click', e => {
+  if (!e.target.classList.contains('x')) return;
+  const id = e.target.closest('.person').dataset.id;
+  S.people = S.people.filter(p => p.id !== id);
+  for (const k of Object.keys(S.ex)) if (k.includes(id)) delete S.ex[k];
+  renderPeople(); changed();
+});
+$('#addF').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#addN').value.trim(); if (!v) return;
+  if (S.people.length >= 20) { $('#drawMsg').textContent = 'Maksymalnie 20 osób.'; return; }
+  S.people.push({id: uid(), name: v, wish: ''}); $('#addN').value = '';
+  renderPeople(); changed(); $('#addN').focus();
+});
+$('#mx').addEventListener('click', e => {
+  const b = e.target.closest('.cell[data-k]'); if (!b) return;
+  const k = b.dataset.k; if (S.ex[k]) delete S.ex[k]; else S.ex[k] = 1;
+  changed(); const nb = document.querySelector(`.cell[data-k="${k}"]`); if (nb) nb.focus();
+});
+$('#noMut').onchange = e => { S.noMut = e.target.checked; changed(false); };
+$('#note').oninput = e => { S.note = e.target.value; changed(false); };
+
+$('#drawB').onclick = async () => {
+  const msg = $('#drawMsg'); msg.className = 'msg'; msg.textContent = '';
+  const P = S.people.map(p => ({...p, name: p.name.trim()}));
+  const err = t => { msg.className = 'msg err'; msg.textContent = t; };
+  if (P.length < 3) return err('Potrzeba co najmniej 3 osób.');
+  if (P.some(p => !p.name)) return err('Każda osoba musi mieć imię.');
+  if (new Set(P.map(p => p.name.toLowerCase())).size !== P.length) return err('Imiona muszą się różnić, np. „Kasia M.” i „Kasia W.”.');
+  if (!crypto.subtle) return err('Ta przeglądarka nie obsługuje szyfrowania. Otwórz stronę w aktualnym Chrome, Safari lub Firefoksie.');
+  if (S.draw && !await ask('Nowe losowanie?', 'Dotychczasowe linki przestaną się zgadzać z nowym losowaniem. Każdy musi dostać nowy link i nowy PIN.', 'Losuj od nowa')) return;
+  const ids = P.map(p => p.id);
+  const res = solve(ids, banned, S.noMut);
+  if (!res) return err(S.noMut ? 'Przy tych wykluczeniach nie da się wylosować. Usuń część wykluczeń albo wyłącz „Bez wzajemnych par”.' : 'Przy tych wykluczeniach nie da się wylosować. Usuń część wykluczeń.');
+  const btn = $('#drawB'); btn.disabled = true;
+  try {
+    const items = [];
+    for (const p of P) {
+      msg.textContent = `Szyfruję losy… ${items.length + 1}/${P.length}`;
+      const r = P.find(x => x.id === res[p.id]), pin = newPin();
+      const tok = 'los-' + b32e(te.encode(p.name)) + '-' + await seal({r: r.name, w: r.wish.trim(), n: S.note.trim()}, pin);
+      items.push({name: p.name, pin, tok});
+    }
+    const d = new Date();
+    S.draw = {items, sig: sig(), when: d.toLocaleDateString('pl-PL') + ' o ' + d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'})};
+    S.sample = false; save(); stats(); renderRes();
+    msg.textContent = 'Gotowe. Wylosowano ' + P.length + ' osób.';
+    $('#res').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  } catch (e) { err('Coś poszło nie tak przy szyfrowaniu. Spróbuj ponownie.'); }
+  btn.disabled = false;
+};
+const linkOf = it => (BASE || location.href.split('#')[0]) + '#' + it.tok;
+$('#resBody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const it = S.draw.items[+b.dataset.i];
+  if (b.dataset.c === 'link') copy(linkOf(it), 'Link');
+  else if (b.dataset.c === 'pin') copy(`Twój PIN do losu na Mikołajki: ${it.pin}`, 'PIN');
+  else copy(`Cześć ${it.name}! Oto Twój los na Mikołajki: ${linkOf(it)}\nPIN do otwarcia dostaniesz ode mnie osobno.`, 'Wiadomość');
+});
+$('#clearB').onclick = async () => {
+  if (!await ask('Wyczyścić wszystko?', 'Usunę uczestników, wykluczenia, notkę i ostatnie losowanie z tej przeglądarki. Wysłane linki dalej będą działać.', 'Wyczyść')) return;
+  S = {people: [], ex: {}, noMut: true, note: '', draw: null, sample: false}; save(); all(); $('#drawMsg').textContent = '';
+};
+
+// participant view
+let tok = null;
+const view = v => { document.body.className = 'v-' + v; };
+function route() {
+  tok = null; document.title = 'Losowanie mikołajkowe';
+  const h = location.hash.slice(1);
+  if (openTok(h)) return;
+  if (h === 'organizuj') { view('org'); scrollTo(0, 0); return; }
+  view('land');
+  const has = S.people.length && !S.sample;
+  for (const a of ['#navCta', '#heroCta']) $(a).textContent = has ? 'Wróć do swojego losowania' : 'Zorganizuj losowanie';
+  if (h) scrollTo(0, 0);
+}
+function openTok(text) {
+  const m = /los-([a-z2-7]+)-([a-z2-7]+)/.exec(String(text || '').toLowerCase());
+  if (!m) return false;
+  try {
+    const who = td.decode(b32d(m[1]), {fatal: true});
+    tok = m[2];
+    view('r');
+    $('#rvT').textContent = 'Cześć, ' + who + '!';
+    $('#rv').classList.remove('open'); $('#hideB').hidden = true; $('#pin').value = ''; $('#pinMsg').textContent = '';
+    document.title = 'Los dla: ' + who;
+    scrollTo(0, 0);
+    setTimeout(() => $('#pin').focus(), 50);
+    return true;
+  } catch { tok = null; return false; }
+}
+$('#haveF').addEventListener('submit', e => {
+  e.preventDefault();
+  const ok = openTok($('#haveI').value);
+  $('#haveMsg').textContent = ok ? '' : 'Nie rozpoznaję tego kodu. Wklej cały kod zaczynający się od „los-”.';
+  if (ok) $('#haveI').value = '';
+});
+$('#backB').onclick = () => {
+  try { history.replaceState(null, '', location.href.split('#')[0]); } catch {}
+  route();
+};
+$('#pinF').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pin = $('#pin').value.trim(), m = $('#pinMsg'); m.className = 'msg';
+  if (!/^\d{6}$/.test(pin)) { m.className = 'msg err'; m.textContent = 'PIN ma 6 cyfr.'; return; }
+  if (!crypto.subtle) { m.className = 'msg err'; m.textContent = 'Ta przeglądarka nie obsługuje szyfrowania. Otwórz link w Chrome, Safari lub Firefoksie.'; return; }
+  m.textContent = 'Sprawdzam…';
+  try {
+    const d = await unseal(tok, pin);
+    $('#who').textContent = d.r;
+    $('#wish').hidden = !d.w; $('#wish span').textContent = d.w || '';
+    $('#rnote').hidden = !d.n; $('#rnote span').textContent = d.n || '';
+    m.textContent = ''; $('#rv').classList.add('open'); $('#hideB').hidden = false;
+  } catch { m.className = 'msg err'; m.textContent = 'Zły PIN. Sprawdź cyfry i spróbuj jeszcze raz.'; }
+});
+$('#pin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+$('#hideB').onclick = () => { $('#rv').classList.remove('open'); $('#hideB').hidden = true; $('#pin').value = ''; $('#who').textContent = ''; };
+
+// snow
+for (const [id, n] of [['#snow0', 60], ['#snow1', 40], ['#snow2', 70]]) {
+  let s = 7 + n;
+  const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  $(id).innerHTML = Array.from({length: n}, () => `<circle cx="${(r() * 100).toFixed(1)}%" cy="${(r() * 100).toFixed(1)}%" r="${(1 + r() * 2.4).toFixed(1)}" fill="#fff" opacity="${(.15 + r() * .45).toFixed(2)}"/>`).join('');
+}
+
+addEventListener('hashchange', route);
+route();
+all();
+}
+</script>
+</body>
+</html>
