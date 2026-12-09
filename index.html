@@ -20,6 +20,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
@@ -82,9 +83,13 @@ label.lab{font-size:14px;font-weight:500;display:block;margin-bottom:6px}
 .warn{background:color-mix(in srgb,var(--red) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--red) 45%,var(--bg));border-radius:12px;padding:12px 16px;margin-top:16px}
 .empty{color:var(--mute);padding:20px 0}
 .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;transition:transform .25s;z-index:20;max-width:calc(100% - 32px)}
-.toast.show{transform:translateX(-50%)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;transition:transform .25s,visibility 0s .25s;visibility:hidden;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{transform:translateX(-50%);visibility:visible;transition:transform .25s}
 .toast textarea{margin-top:8px;color:var(--ink);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.newyr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.newyr .hint{margin:0}
+.foot .acts{display:flex;flex-wrap:wrap;gap:8px}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
 .dlg.show{display:flex}
 .dlg .card{background:var(--bg);max-width:440px;width:100%}
@@ -134,9 +139,10 @@ html:has(body.v-r),body.v-r{height:100%}
 .rv{position:relative;max-width:560px;margin:0 auto;padding:clamp(28px,6vh,64px) 20px 40px;text-align:center}
 .rv h1{color:#fff}
 .rv p{color:#cfe3d9;margin:10px 0 0}
-.gift{width:min(320px,80vw);height:auto;display:block;margin:20px auto 0;overflow:visible}
+.gift{width:min(320px,80vw);height:auto;display:block;margin:20px auto 0;overflow:visible;transition:margin-top .5s}
+.open .gift{margin-top:52px}
 .lid{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-origin:160px 150px}
-.open .lid{transform:translate(70px,-120px) rotate(18deg)}
+.open .lid{transform:translate(64px,-64px) rotate(15deg)}
 .result{display:none;background:#fffdf7;color:#10241c;border-radius:16px;padding:22px 20px;margin:-60px auto 0;position:relative;max-width:420px;box-shadow:0 10px 0 rgb(0 0 0/.18)}
 .open .result{display:block;animation:up .6s .3s both}
 @keyframes up{from{opacity:0;transform:translateY(30px)}}
@@ -146,6 +152,8 @@ html:has(body.v-r),body.v-r{height:100%}
 .rt ul{margin:2px 0 0;padding-left:1.2em}
 .rt li{margin:3px 0}
 .rt a{color:#0f4a36;font-weight:600;text-underline-offset:2px}
+.meta{display:flex;gap:10px;margin-top:14px}
+.meta .box{flex:1;margin-top:0}
 .result .box b{display:block;font-size:13px;color:#53685f;font-weight:600;margin-bottom:2px}
 .pinf{display:flex;gap:8px;justify-content:center;margin-top:20px}
 .pinf input{width:11ch;text-align:center;font-size:24px;letter-spacing:.2em;background:#fff;color:#10241c;border:0}
@@ -153,8 +161,8 @@ html:has(body.v-r),body.v-r{height:100%}
 .rv .msg.err{color:#ffb3bb}
 .rv .hide{margin-top:16px;background:transparent;color:#fff;border-color:rgb(255 255 255/.4)}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.person{grid-template-columns:minmax(0,1fr) 44px}.person .w{grid-column:1/2;grid-row:2}.stat{gap:16px}}
-@media(prefers-reduced-motion:reduce){.lid,.toast{transition:none}.open .result{animation:none}}
+@media(max-width:600px){.person{grid-template-columns:minmax(0,1fr) 44px}.person .w{grid-column:1/2;grid-row:2}.stat{gap:16px}.two{grid-template-columns:minmax(0,1fr)}.meta{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.lid,.toast,.gift{transition:none}.open .result{animation:none}}
 </style>
 </head>
 <body class="v-land">
@@ -220,7 +228,7 @@ html:has(body.v-r),body.v-r{height:100%}
       <div><b>Organizator nie widzi wyników</b><p>Po losowaniu widzisz tylko imiona i przyciski do kopiowania. Par nie pokazujemy nigdzie.</p></div>
       <div><b>Każdy los jest zaszyfrowany</b><p>Wynik siedzi w linku, zamknięty 6-cyfrowym PIN-em tej jednej osoby. Bez PIN-u link nic nie zdradza.</p></div>
       <div><b>Nic nie trafia na serwer</b><p>Losowanie odbywa się w Twojej przeglądarce. Lista osób zostaje tylko na Twoim urządzeniu.</p></div>
-      <div><b>Podpowiedzi dla obdarowującego</b><p>Życzenia danej osoby zobaczy tylko ten, kto ją wylosował, razem z Twoją notką o budżecie i terminie.</p></div>
+      <div><b>Podpowiedzi dla obdarowującego</b><p>Życzenia danej osoby zobaczy tylko ten, kto ją wylosował, razem z budżetem, terminem i Twoją notką.</p></div>
     </div>
   </section>
 
@@ -249,7 +257,7 @@ html:has(body.v-r),body.v-r{height:100%}
     <div class="wrap grid">
       <section class="card" aria-labelledby="hP">
         <h2 id="hP">Uczestnicy</h2>
-        <p class="hint">Życzenia zobaczy tylko osoba, która wylosuje daną osobę. Jedna rzecz w linii, linki (https://…) będą klikalne.</p>
+        <p class="hint">Życzenia zobaczy tylko osoba, która wylosuje daną osobę. Jedna rzecz w linii, linki (https://…) będą klikalne. Wpisz je przed losowaniem: późniejsza zmiana wymaga nowych linków dla wszystkich.</p>
         <div id="people"></div>
         <form class="add" id="addF"><input id="addN" placeholder="Imię nowej osoby" autocomplete="off" maxlength="40"><button type="submit">Dodaj</button></form>
         <p class="sample" id="sampleNote">Na start wpisałem przykładowe osoby. Zmień je na swoje albo wyczyść listę na dole strony.</p>
@@ -260,7 +268,9 @@ html:has(body.v-r),body.v-r{height:100%}
         <div class="scroll"><table class="mx" id="mx"></table></div>
         <div class="opts">
           <label class="chk"><input type="checkbox" id="noMut"> Bez wzajemnych par (A losuje B i B losuje A)</label>
-          <div><label class="lab" for="note">Notka od organizatora (opcjonalnie, widzą ją wszyscy)</label><textarea id="note" maxlength="300" placeholder="np. limit 100 zł, wymiana 24.12 u babci"></textarea></div>
+          <label class="chk" id="noPrevL" hidden><input type="checkbox" id="noPrev"> <span id="noPrevT">Bez par z poprzednich Mikołajek</span></label>
+          <div class="two"><div><label class="lab" for="budget">Budżet (opcjonalnie)</label><input id="budget" maxlength="60" placeholder="np. do 100 zł" autocomplete="off"></div><div><label class="lab" for="date">Kiedy i gdzie wymiana (opcjonalnie)</label><input id="date" maxlength="100" placeholder="np. 24.12 po kolacji, u babci" autocomplete="off"></div></div>
+          <div><label class="lab" for="note">Notka od organizatora (opcjonalnie)</label><textarea id="note" maxlength="300" placeholder="np. zapakuj prezent tak, żeby nie było widać, od kogo jest"></textarea><p class="hint" style="margin:6px 0 0">Budżet, termin i notkę każdy zobaczy w swoim losie.</p></div>
           <div class="go"><button class="primary" id="drawB">Losuj</button><span class="msg" id="drawMsg"></span></div>
         </div>
       </section>
@@ -270,7 +280,7 @@ html:has(body.v-r),body.v-r{height:100%}
       <div id="resBody"></div>
     </section>
   </main>
-  <footer class="band foot"><span>Dane zapisują się tylko w tej przeglądarce. Wyniki są zaszyfrowane PIN-em każdej osoby.</span><button id="clearB">Wyczyść wszystko</button></footer>
+  <footer class="band foot"><span>Dane zapisują się tylko w tej przeglądarce. Zrób kopię do pliku, żeby nie zgubić ich przy zmianie komputera.</span><div class="acts"><button id="expB">Zapisz kopię do pliku</button><button id="impB">Wczytaj z pliku</button><input type="file" id="impF" accept=".json,application/json" hidden><button id="clearB">Wyczyść wszystko</button></div></footer>
 </div>
 
 <div id="reveal">
@@ -299,6 +309,7 @@ html:has(body.v-r),body.v-r{height:100%}
       <small>Kupujesz prezent dla</small>
       <div class="who" id="who"></div>
       <div class="box" id="wish" hidden><b>Podpowiedzi</b><div class="rt"></div></div>
+      <div class="meta" id="meta" hidden><div class="box" id="rb" hidden><b>Budżet</b><span></span></div><div class="box" id="rd" hidden><b>Kiedy i gdzie</b><span></span></div></div>
       <div class="box" id="rnote" hidden><b>Od organizatora</b><div class="rt"></div></div>
     </div>
     <form class="pinf" id="pinF"><input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="PIN"><button class="primary" type="submit">Odpakuj</button></form>
@@ -364,13 +375,24 @@ const sample = () => {
   const by = n => people.find(p => p.name === n).id;
   const ex = {};
   [['Ania','Bartek'],['Bartek','Ania'],['Kasia','Tomek'],['Tomek','Kasia'],['Babcia Zosia','Dziadek Henryk'],['Dziadek Henryk','Babcia Zosia'],['Ola','Ania']].forEach(([a, b]) => ex[by(a) + '>' + by(b)] = 1);
-  return {people, ex, noMut: true, note: 'Limit 100 zł, wymiana prezentów 24.12 po kolacji.', draw: null, sample: true};
+  return norm({people, ex, budget: 'do 100 zł', date: '24.12 po kolacji, u babci', sample: true});
 };
+const norm = s => ({people: [], ex: {}, noMut: true, noPrev: false, note: '', budget: '', date: '', prev: null, draw: null, sample: false, ...s});
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || sample(); } catch { S = sample(); }
 if (S.sample) S = sample();
+S = norm(S);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-const sig = () => JSON.stringify([S.people, Object.keys(S.ex).filter(k => S.ex[k]).sort(), S.noMut, S.note]);
+const usePrev = () => !!(S.noPrev && S.prev);
+const sig = () => {
+  const a = [S.people, Object.keys(S.ex).filter(k => S.ex[k]).sort(), S.noMut, S.note];
+  if (S.budget || S.date || usePrev()) a.push(S.budget, S.date, usePrev());
+  return JSON.stringify(a);
+};
+// pairs are kept only lightly encoded, so they are not readable at a glance
+const hide = o => b32e(te.encode(JSON.stringify(o)));
+const unhide = s => JSON.parse(td.decode(b32d(s)));
+const lc = s => String(s).trim().toLowerCase();
 const name = id => (S.people.find(p => p.id === id) || {}).name || '';
 const banned = (g, r) => !!S.ex[g + '>' + r];
 
@@ -408,9 +430,15 @@ function renderRes() {
   const stale = D.sig !== sig();
   el.innerHTML = (stale ? '<div class="warn"><b>Dane zmieniły się po losowaniu.</b> Te linki pokazują stare wyniki. Wylosuj ponownie i wyślij wszystkim nowe linki i PIN-y.</div>' : '') +
     `<p class="hint" style="margin-top:12px">Wylosowano ${esc(D.when)}. Wyślij każdemu wiadomość z linkiem, a PIN inną drogą (osobny SMS albo ustnie).</p>` +
-    '<div class="tags">' + D.items.map((it, i) => `<div class="tag"><h3>${esc(it.name)}</h3><div class="pin">PIN: ${esc(it.pin)}</div><div class="btns"><button class="main" data-c="msg" data-i="${i}">Kopiuj wiadomość</button><button data-c="link" data-i="${i}">Kopiuj link</button><button data-c="pin" data-i="${i}">Kopiuj PIN</button></div></div>`).join('') + '</div>';
+    '<div class="tags">' + D.items.map((it, i) => `<div class="tag"><h3>${esc(it.name)}</h3><div class="pin">PIN: ${esc(it.pin)}</div><div class="btns"><button class="main" data-c="msg" data-i="${i}">${canShare ? 'Wyślij wiadomość' : 'Kopiuj wiadomość'}</button><button data-c="link" data-i="${i}">Kopiuj link</button><button data-c="pin" data-i="${i}">${canShare ? 'Wyślij PIN' : 'Kopiuj PIN'}</button></div></div>`).join('') + '</div>' +
+    '<div class="newyr"><button id="newB">Zacznij nowe Mikołajki</button><p class="hint">Na przyszły rok: odkłada to losowanie na bok, żeby w nowym można było uniknąć tych samych par. Wysłane linki dalej działają.</p></div>';
 }
-const all = () => { stats(); renderPeople(); renderMx(); renderRes(); $('#noMut').checked = S.noMut; $('#note').value = S.note; };
+function renderOpts() {
+  $('#noMut').checked = S.noMut; $('#note').value = S.note; $('#budget').value = S.budget; $('#date').value = S.date;
+  $('#noPrevL').hidden = !S.prev; $('#noPrev').checked = S.noPrev;
+  if (S.prev) $('#noPrevT').textContent = `Bez par z poprzednich Mikołajek (losowanie z ${String(S.prev.when).split(' o ')[0]})`;
+}
+const all = () => { stats(); renderPeople(); renderMx(); renderRes(); renderOpts(); };
 const changed = (mx = true) => { S.sample = false; save(); stats(); if (mx) renderMx(); renderRes(); };
 
 // dialog + toast
@@ -426,6 +454,12 @@ async function copy(text, label) {
   try { await navigator.clipboard.writeText(text); toast(label + ' skopiowano'); return; } catch {}
   try { const a = document.createElement('textarea'); a.value = text; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (ok) { toast(label + ' skopiowano'); return; } } catch {}
   toast('Nie udało się skopiować. Zaznacz tekst poniżej:', text);
+}
+// phones: open the system share sheet (WhatsApp, SMS…); computers: copy
+const canShare = !!navigator.share && matchMedia('(pointer: coarse)').matches;
+async function send(text, label) {
+  if (canShare) { try { await navigator.share({text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  copy(text, label);
 }
 
 // organizer events
@@ -455,6 +489,9 @@ $('#mx').addEventListener('click', e => {
 });
 $('#noMut').onchange = e => { S.noMut = e.target.checked; changed(false); };
 $('#note').oninput = e => { S.note = e.target.value; changed(false); };
+$('#budget').oninput = e => { S.budget = e.target.value; changed(false); };
+$('#date').oninput = e => { S.date = e.target.value; changed(false); };
+$('#noPrev').onchange = e => { S.noPrev = e.target.checked; changed(false); };
 
 $('#drawB').onclick = async () => {
   const msg = $('#drawMsg'); msg.className = 'msg'; msg.textContent = '';
@@ -465,20 +502,28 @@ $('#drawB').onclick = async () => {
   if (new Set(P.map(p => p.name.toLowerCase())).size !== P.length) return err('Imiona muszą się różnić, np. „Kasia M.” i „Kasia W.”.');
   if (!crypto.subtle) return err('Ta przeglądarka nie obsługuje szyfrowania. Otwórz stronę w aktualnym Chrome, Safari lub Firefoksie.');
   if (S.draw && !await ask('Nowe losowanie?', 'Dotychczasowe linki przestaną się zgadzać z nowym losowaniem. Każdy musi dostać nowy link i nowy PIN.', 'Losuj od nowa')) return;
-  const ids = P.map(p => p.id);
-  const res = solve(ids, banned, S.noMut);
-  if (!res) return err(S.noMut ? 'Przy tych wykluczeniach nie da się wylosować. Usuń część wykluczeń albo wyłącz „Bez wzajemnych par”.' : 'Przy tych wykluczeniach nie da się wylosować. Usuń część wykluczeń.');
+  const ids = P.map(p => p.id), nm = id => P.find(p => p.id === id).name;
+  let old = new Set();
+  if (usePrev()) { try { old = new Set(unhide(S.prev.pairs).map(([g, r]) => lc(g) + '>' + lc(r))); } catch {} }
+  const res = solve(ids, (g, r) => banned(g, r) || old.has(lc(nm(g)) + '>' + lc(nm(r))), S.noMut);
+  if (!res) {
+    const tips = [...(usePrev() ? ['wyłącz „Bez par z poprzednich Mikołajek”'] : []), ...(S.noMut ? ['wyłącz „Bez wzajemnych par”'] : []), 'usuń część wykluczeń'];
+    return err('Przy tych ustawieniach nie da się wylosować. ' + (tips.length > 1 ? tips.slice(0, -1).join(', ') + ' lub ' + tips.at(-1) : tips[0]).replace(/^./, c => c.toUpperCase()) + '.');
+  }
   const btn = $('#drawB'); btn.disabled = true;
   try {
     const items = [];
     for (const p of P) {
       msg.textContent = `Szyfruję losy… ${items.length + 1}/${P.length}`;
       const r = P.find(x => x.id === res[p.id]), pin = newPin();
-      const tok = 'los-' + b32e(te.encode(p.name)) + '-' + await seal({r: r.name, w: r.wish.trim(), n: S.note.trim()}, pin);
+      const data = {r: r.name, w: r.wish.trim(), n: S.note.trim()};
+      if (S.budget.trim()) data.b = S.budget.trim();
+      if (S.date.trim()) data.t = S.date.trim();
+      const tok = 'los-' + b32e(te.encode(p.name)) + '-' + await seal(data, pin);
       items.push({name: p.name, pin, tok});
     }
     const d = new Date();
-    S.draw = {items, sig: sig(), when: d.toLocaleDateString('pl-PL') + ' o ' + d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'})};
+    S.draw = {items, pairs: hide(P.map(p => [p.name, nm(res[p.id])])), sig: sig(), when: d.toLocaleDateString('pl-PL') + ' o ' + d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'})};
     S.sample = false; save(); stats(); renderRes();
     msg.textContent = 'Gotowe. Wylosowano ' + P.length + ' osób.';
     $('#res').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -487,15 +532,58 @@ $('#drawB').onclick = async () => {
 };
 const linkOf = it => (BASE || location.href.split('#')[0]) + '#' + it.tok;
 $('#resBody').addEventListener('click', e => {
+  if (e.target.id === 'newB') return newRound();
   const b = e.target.closest('button[data-c]'); if (!b) return;
   const it = S.draw.items[+b.dataset.i];
   if (b.dataset.c === 'link') copy(linkOf(it), 'Link');
-  else if (b.dataset.c === 'pin') copy(`Twój PIN do losu na Mikołajki: ${it.pin}`, 'PIN');
-  else copy(`Cześć ${it.name}! Oto Twój los na Mikołajki: ${linkOf(it)}\nPIN do otwarcia dostaniesz ode mnie osobno.`, 'Wiadomość');
+  else if (b.dataset.c === 'pin') send(`Twój PIN do losu na Mikołajki: ${it.pin}`, 'PIN');
+  else send(`Cześć ${it.name}! Oto Twój los na Mikołajki: ${linkOf(it)}\nPIN do otwarcia dostaniesz ode mnie osobno.`, 'Wiadomość');
 });
+async function newRound() {
+  if (!await ask('Zacząć nowe Mikołajki?', 'Obecne losowanie odłożę na bok jako poprzednie. Linki znikną z tej strony, ale te już wysłane dalej działają. Lista osób, życzenia i wykluczenia zostają.', 'Zacznij nowe')) return;
+  let pairs = S.draw.pairs;
+  if (!pairs) { // draws made before pairs were kept: read them back from the links
+    try {
+      toast('Przygotowuję archiwum…');
+      const list = [];
+      for (const it of S.draw.items) list.push([it.name, (await unseal(it.tok.split('-')[2], it.pin)).r]);
+      pairs = hide(list);
+    } catch { toast('Nie udało się odłożyć losowania. Spróbuj ponownie.'); return; }
+  }
+  S.prev = {when: S.draw.when, pairs}; S.draw = null; S.noPrev = false;
+  save(); all(); $('#drawMsg').textContent = '';
+  toast('Gotowe. Zaznacz „Bez par z poprzednich Mikołajek”, żeby ich uniknąć.');
+  $('#noPrevL').scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
 $('#clearB').onclick = async () => {
-  if (!await ask('Wyczyścić wszystko?', 'Usunę uczestników, wykluczenia, notkę i ostatnie losowanie z tej przeglądarki. Wysłane linki dalej będą działać.', 'Wyczyść')) return;
-  S = {people: [], ex: {}, noMut: true, note: '', draw: null, sample: false}; save(); all(); $('#drawMsg').textContent = '';
+  if (!await ask('Wyczyścić wszystko?', 'Usunę uczestników, wykluczenia, ustawienia, ostatnie losowanie i poprzednie Mikołajki z tej przeglądarki. Wysłane linki dalej będą działać.', 'Wyczyść')) return;
+  S = norm({}); save(); all(); $('#drawMsg').textContent = '';
+};
+// backup file
+$('#expB').onclick = () => {
+  const blob = new Blob([JSON.stringify({app: 'mikolajki', v: 1, saved: new Date().toISOString(), data: {...S, sample: false}}, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mikolajki-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Zapisano plik. Są w nim PIN-y, zachowaj go dla siebie.');
+};
+$('#impB').onclick = () => $('#impF').click();
+const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+function clean(d) {
+  if (!d || !Array.isArray(d.people)) throw new Error('bad');
+  const people = d.people.slice(0, 20).map(p => ({id: str(p && p.id, 20) || uid(), name: str(p && p.name, 40), wish: str(p && p.wish, 600)}));
+  const ex = {}; for (const k of Object.keys(d.ex || {})) if (/^[\w]+>[\w]+$/.test(k) && d.ex[k]) ex[k] = 1;
+  const okItem = it => it && ['name', 'pin', 'tok'].every(k => typeof it[k] === 'string');
+  const draw = d.draw && Array.isArray(d.draw.items) && d.draw.items.every(okItem) ? {items: d.draw.items.map(({name, pin, tok}) => ({name, pin, tok})), pairs: str(d.draw.pairs, 20000) || undefined, sig: str(d.draw.sig, 50000), when: str(d.draw.when, 40)} : null;
+  const prev = d.prev && typeof d.prev.pairs === 'string' ? {when: str(d.prev.when, 40), pairs: str(d.prev.pairs, 20000)} : null;
+  return norm({people, ex, draw, prev, noMut: d.noMut !== false, noPrev: !!d.noPrev, note: str(d.note, 300), budget: str(d.budget, 60), date: str(d.date, 100)});
+}
+$('#impF').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let d;
+  try { const j = JSON.parse(await f.text()); if (j.app !== 'mikolajki') throw 0; d = clean(j.data); }
+  catch { toast('To nie jest plik z kopią Mikołajek.'); return; }
+  if (S.people.length && !S.sample && !await ask('Wczytać kopię?', `Zastąpię obecne dane danymi z pliku „${f.name}”.`, 'Wczytaj')) return;
+  S = d; save(); all(); $('#drawMsg').textContent = ''; toast('Wczytano kopię.');
 };
 
 // participant view
@@ -567,6 +655,9 @@ $('#pinF').addEventListener('submit', async e => {
     $('#who').textContent = d.r;
     $('#wish').hidden = !d.w; rich($('#wish .rt'), d.w || '');
     $('#rnote').hidden = !d.n; rich($('#rnote .rt'), d.n || '');
+    $('#rb').hidden = !d.b; $('#rb span').textContent = d.b || '';
+    $('#rd').hidden = !d.t; $('#rd span').textContent = d.t || '';
+    $('#meta').hidden = !d.b && !d.t;
     m.textContent = ''; $('#rv').classList.add('open'); $('#hideB').hidden = false;
   } catch { m.className = 'msg err'; m.textContent = 'Zły PIN. Sprawdź cyfry i spróbuj jeszcze raz.'; }
 });
