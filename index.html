@@ -40,8 +40,7 @@ h2{font-size:24px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 14px}
 .sample{font-size:13px;color:var(--mute);margin-top:10px}
 .person{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 44px;gap:8px;margin-bottom:10px;align-items:start}
-.person textarea.w{min-height:44px;height:44px;font-size:15px;transition:height .15s}
-.person textarea.w:focus,.person textarea.w.has{height:96px}
+.person textarea.w{min-height:44px;height:44px;font-size:15px;line-height:1.45;resize:none;overflow:hidden;padding:11px 12px}
 input,textarea{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;min-height:44px}
 textarea{resize:vertical;min-height:70px}
 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -360,7 +359,7 @@ function solve(ids, banned, noMut) {
 }
 
 const sample = () => {
-  const P = [['Ania','książki kryminalne\nciepłe skarpety, rozmiar 38'],['Bartek','coś do kawy\ngra planszowa: https://www.rebel.pl'],['Kasia',''],['Tomek','narzędzia, latarka czołowa'],['Babcia Zosia','herbata, krzyżówki'],['Dziadek Henryk',''],['Ola','farby akrylowe, notes']];
+  const P = [['Ania','książki kryminalne\nciepłe skarpety, rozmiar 38'],['Bartek','coś do kawy\ngra planszowa: https://www.rebel.pl'],['Kasia','świeczka zapachowa\nkubek termiczny'],['Tomek','latarka czołowa\nzestaw bitów do wkrętarki'],['Babcia Zosia','dobra herbata\nkrzyżówki panoramiczne'],['Dziadek Henryk',''],['Ola','farby akrylowe\nnotes w kropki']];
   const people = P.map(([name, wish]) => ({id: uid(), name, wish}));
   const by = n => people.find(p => p.name === n).id;
   const ex = {};
@@ -369,6 +368,7 @@ const sample = () => {
 };
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || sample(); } catch { S = sample(); }
+if (S.sample) S = sample();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const sig = () => JSON.stringify([S.people, Object.keys(S.ex).filter(k => S.ex[k]).sort(), S.noMut, S.note]);
 const name = id => (S.people.find(p => p.id === id) || {}).name || '';
@@ -381,8 +381,12 @@ function stats() {
   $('#sampleNote').hidden = !S.sample;
 }
 function renderPeople() {
-  $('#people').innerHTML = S.people.length ? S.people.map(p => `<div class="person" data-id="${p.id}"><input class="n" value="${esc(p.name)}" maxlength="40" aria-label="Imię" id="n-${p.id}"><textarea class="w${p.wish ? ' has' : ''}" maxlength="600" placeholder="Życzenia, jedna rzecz w linii (opcjonalnie)" aria-label="Życzenia: ${esc(p.name)}" id="w-${p.id}">${esc(p.wish)}</textarea><button class="x" aria-label="Usuń ${esc(p.name)}">×</button></div>`).join('') : '<p class="empty">Nikogo jeszcze nie ma. Dodaj co najmniej 3 osoby.</p>';
+  $('#people').innerHTML = S.people.length ? S.people.map(p => `<div class="person" data-id="${p.id}"><input class="n" value="${esc(p.name)}" maxlength="40" aria-label="Imię" id="n-${p.id}"><textarea class="w" maxlength="600" rows="1" placeholder="Życzenia (opcjonalnie)" aria-label="Życzenia: ${esc(p.name)}" id="w-${p.id}">${esc(p.wish)}</textarea><button class="x" aria-label="Usuń ${esc(p.name)}">×</button></div>`).join('') : '<p class="empty">Nikogo jeszcze nie ma. Dodaj co najmniej 3 osoby.</p>';
+  fitAll();
 }
+const fit = el => { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
+const fitAll = () => document.querySelectorAll('#people textarea.w').forEach(fit);
+let fitW = innerWidth; addEventListener('resize', () => { if (innerWidth !== fitW) { fitW = innerWidth; fitAll(); } });
 function renderMx() {
   const P = S.people;
   if (P.length < 2) { $('#mx').innerHTML = ''; return; }
@@ -428,7 +432,7 @@ async function copy(text, label) {
 $('#people').addEventListener('input', e => {
   const row = e.target.closest('.person'); if (!row) return;
   const p = S.people.find(x => x.id === row.dataset.id);
-  if (e.target.classList.contains('n')) { p.name = e.target.value; changed(true); } else { p.wish = e.target.value; e.target.classList.toggle('has', !!p.wish); changed(false); }
+  if (e.target.classList.contains('n')) { p.name = e.target.value; changed(true); } else { p.wish = e.target.value; fit(e.target); changed(false); }
 });
 $('#people').addEventListener('click', e => {
   if (!e.target.classList.contains('x')) return;
@@ -521,7 +525,7 @@ function route() {
   tok = null; document.title = 'Losowanie mikołajkowe';
   const h = location.hash.slice(1);
   if (openTok(h)) return;
-  if (h === 'organizuj') { view('org'); scrollTo(0, 0); return; }
+  if (h === 'organizuj') { view('org'); fitAll(); scrollTo(0, 0); return; }
   view('land');
   const has = S.people.length && !S.sample;
   for (const a of ['#navCta', '#heroCta']) $(a).textContent = has ? 'Wróć do swojego losowania' : 'Zorganizuj losowanie';
