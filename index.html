@@ -35,7 +35,6 @@ h2{font-size:24px}
 .stat{display:flex;gap:24px;font-size:14px;color:#cfe3d9}
 .back{position:absolute;top:12px;left:12px;background:transparent;color:#fff;border-color:rgb(255 255 255/.4);z-index:2}
 .stat b{display:block;font:28px/1 "Young Serif",serif;color:#fff}
-.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 .card h2{margin-bottom:4px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 14px}
@@ -53,18 +52,42 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .add input{flex:1}
 .primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;font-size:17px;padding:0 24px;min-height:52px}
 .primary:hover{filter:brightness(1.08);border-color:var(--red)}
-.scroll{overflow-x:auto}
-table.mx{border-collapse:separate;border-spacing:3px;font-size:14px}
-.mx th{font-weight:500;color:var(--mute);white-space:nowrap}
-.mx thead th{height:96px;vertical-align:bottom;padding:0 0 6px}
-.mx thead th span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;max-height:90px;overflow:hidden;text-overflow:ellipsis}
-.mx tbody th{text-align:right;padding-right:8px;max-width:9em;overflow:hidden;text-overflow:ellipsis}
-.mx td{padding:0}
-.cell{width:34px;height:34px;min-height:34px;padding:0;border-radius:7px;font-size:16px;font-weight:600}
-.cell.on{background:var(--red);border-color:var(--red);color:#fff}
-.cell.self{background:transparent;border-style:dashed;color:var(--mute);cursor:default}
-.mx .cnt{color:var(--mute);font-size:13px;padding-left:8px;white-space:nowrap}
-.mx .cnt.bad{color:var(--red);font-weight:600}
+/* steps */
+#org .wrap,#org .orgbar{max-width:980px}
+#org .foot{padding-inline:max(5vw,16px,calc((100% - 980px)/2))}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 20px;padding:0}
+.stepper a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;position:relative}
+.stepper a:hover{border-color:var(--mute)}
+.stepper .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--field);border:1px solid var(--line);font-weight:600;font-size:14px}
+.stepper a[aria-current=step]{background:var(--pine2);border-color:var(--pine2);color:#fff}
+.stepper a[aria-current=step] .n{background:#fff;color:#156046;border-color:#fff}
+.stepper a.off{opacity:.45;pointer-events:none}
+.stepper .dot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--bg)}
+.stepper a:focus-visible,.nextb:focus-visible,.stepnav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stepnav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:20px}
+.stepnav a{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:9px;text-decoration:none;font-weight:500;color:var(--ink);border:1px solid var(--line);background:var(--field)}
+.stepnav a.nextb{background:var(--pine2);border-color:var(--pine2);color:#fff;font-weight:600;margin-left:auto}
+.panel h2:focus{outline:none}
+.card+.card{margin-top:20px}
+.sum{font-size:15px;margin:0 0 4px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:0 0 0 12px;min-height:38px;font-size:15px}
+.chip button{min-height:36px;width:36px;padding:0;border:0;background:transparent;color:var(--mute);font-size:18px;border-radius:999px}
+.chip button:hover{color:var(--red)}
+.chip.g{border-style:dashed;color:var(--mute);padding-right:12px}
+.chip.g small{margin-left:5px;font-size:12px}
+select.addsel{font:500 14px/1 Inter,system-ui,sans-serif;min-height:38px;border-radius:999px;border:1px dashed var(--mute);background:transparent;color:var(--ink);padding:0 12px;cursor:pointer;max-width:100%;field-sizing:content}
+select.addsel:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grp,.exr{display:grid;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.grp{grid-template-columns:5.5em minmax(0,1fr) 44px}
+.grp>b{font-weight:600;font-size:15px}
+.exr{grid-template-columns:minmax(0,8em) minmax(0,1fr) auto}
+.exr .nm{font-weight:600;overflow-wrap:anywhere}
+.exr .cnt{color:var(--mute);font-size:13px;white-space:nowrap}
+.exr .cnt.bad{color:var(--red);font-weight:600}
+.lbl{color:var(--mute);font-size:14px;margin-right:2px}
+#addG{margin-top:12px}
 .opts{display:grid;gap:14px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;accent-color:var(--red)}
@@ -160,8 +183,10 @@ html:has(body.v-r),body.v-r{height:100%}
 .open .pinf,.open .ask{display:none}
 .rv .msg.err{color:#ffb3bb}
 .rv .hide{margin-top:16px;background:transparent;color:#fff;border-color:rgb(255 255 255/.4)}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.person{grid-template-columns:minmax(0,1fr) 44px}.person .w{grid-column:1/2;grid-row:2}.stat{gap:16px}.two{grid-template-columns:minmax(0,1fr)}.meta{flex-direction:column}}
+@media(max-width:600px){.person{grid-template-columns:minmax(0,1fr) 44px}.person .w{grid-column:1/2;grid-row:2}.stat{gap:16px}.two{grid-template-columns:minmax(0,1fr)}.meta{flex-direction:column}
+  .stepper{gap:5px}.stepper a{flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;font-size:12px;text-align:center;min-height:64px}
+  .grp{grid-template-columns:minmax(0,1fr) 44px}.grp .chips{grid-column:1/-1;grid-row:2}
+  .exr{grid-template-columns:minmax(0,1fr) auto}.exr .chips{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.lid,.toast,.gift{transition:none}.open .result{animation:none}}
 </style>
 </head>
@@ -216,7 +241,7 @@ html:has(body.v-r),body.v-r{height:100%}
   <section class="band sec" aria-labelledby="hHow">
     <h2 id="hHow">Jak to działa</h2>
     <div class="steps">
-      <div class="step"><h3>Wpisz uczestników</h3><p>Imiona i, jeśli chcesz, podpowiedzi prezentowe. Zaznacz w siatce, kto kogo nie może wylosować, np. małżonków albo zeszłoroczne pary.</p></div>
+      <div class="step"><h3>Wpisz uczestników</h3><p>Imiona i, jeśli chcesz, podpowiedzi prezentowe. Połącz małżonków i domowników w grupy, a w razie potrzeby dodaj pojedyncze wykluczenia.</p></div>
       <div class="step"><h3>Kliknij „Losuj”</h3><p>Strona dobiera pary tak, żeby nikt nie trafił na siebie ani na wykluczoną osobę. Może też unikać par, w których dwie osoby losują siebie nawzajem.</p></div>
       <div class="step"><h3>Roześlij linki i PIN-y</h3><p>Każdy dostaje link w wiadomości, a PIN osobno. Po wpisaniu PIN-u prezent się otwiera i widać, komu kupujesz.</p></div>
     </div>
@@ -227,7 +252,7 @@ html:has(body.v-r),body.v-r{height:100%}
     <div class="priv">
       <div><b>Organizator nie widzi wyników</b><p>Po losowaniu widzisz tylko imiona i przyciski do kopiowania. Par nie pokazujemy nigdzie.</p></div>
       <div><b>Każdy los jest zaszyfrowany</b><p>Wynik siedzi w linku, zamknięty 6-cyfrowym PIN-em tej jednej osoby. Bez PIN-u link nic nie zdradza.</p></div>
-      <div><b>Nic nie trafia na serwer</b><p>Losowanie odbywa się w Twojej przeglądarce. Lista osób zostaje tylko na Twoim urządzeniu.</p></div>
+      <div><b>Nic nie trafia na serwer</b><p>Losowanie odbywa się w Twojej przeglądarce. Lista osób zostaje tylko na Twoim urządzeniu. Liczymy anonimowo odwiedziny (GoatCounter, bez ciasteczek). Treść losów nigdy nie opuszcza Twojej przeglądarki.</p></div>
       <div><b>Podpowiedzi dla obdarowującego</b><p>Życzenia danej osoby zobaczy tylko ten, kto ją wylosował, razem z budżetem, terminem i Twoją notką.</p></div>
     </div>
   </section>
@@ -251,21 +276,48 @@ html:has(body.v-r),body.v-r{height:100%}
         <h1>Losowanie mikołajkowe</h1>
         <p>Wpisz uczestników i kto kogo nie może wylosować. Każdy dostanie własny link i PIN, a wyników nie zobaczy nikt poza nim.</p>
       </div>
-      <div class="stat"><div><b id="sN">0</b>osób</div><div><b id="sE">0</b>wykluczeń</div></div>    </div>
+      <div class="stat"><div><b id="sN">0</b><span id="sNl">osób</span></div><div><b id="sG">0</b><span id="sGl">grup</span></div><div><b id="sE">0</b><span id="sEl">wykluczeń</span></div></div>    </div>
   </header>
   <main class="band">
-    <div class="wrap grid">
-      <section class="card" aria-labelledby="hP">
-        <h2 id="hP">Uczestnicy</h2>
-        <p class="hint">Życzenia zobaczy tylko osoba, która wylosuje daną osobę. Jedna rzecz w linii, linki (https://…) będą klikalne. Wpisz je przed losowaniem: późniejsza zmiana wymaga nowych linków dla wszystkich.</p>
-        <div id="people"></div>
-        <form class="add" id="addF"><input id="addN" placeholder="Imię nowej osoby" autocomplete="off" maxlength="40"><button type="submit">Dodaj</button></form>
-        <p class="sample" id="sampleNote">Na start wpisałem przykładowe osoby. Zmień je na swoje albo wyczyść listę na dole strony.</p>
-      </section>
-      <section class="card" aria-labelledby="hX">
-        <h2 id="hX">Wykluczenia</h2>
-        <p class="hint">Wiersz losuje, kolumna jest obdarowana. Kliknij kratkę, żeby zabronić tej pary (działa w jedną stronę).</p>
-        <div class="scroll"><table class="mx" id="mx"></table></div>
+    <div class="wrap">
+      <nav aria-label="Kroki"><ol class="stepper" id="stepper">
+        <li><a href="#organizuj/uczestnicy" data-s="uczestnicy"><span class="n">1</span>Uczestnicy</a></li>
+        <li><a href="#organizuj/wykluczenia" data-s="wykluczenia"><span class="n">2</span>Wykluczenia</a></li>
+        <li><a href="#organizuj/losowanie" data-s="losowanie"><span class="n">3</span>Losowanie</a></li>
+        <li><a href="#organizuj/losy" data-s="losy"><span class="n">4</span>Losy<span class="dot" hidden title="Dane zmieniły się po losowaniu"></span></a></li>
+      </ol></nav>
+
+      <div class="panel" id="st-uczestnicy">
+        <section class="card" aria-labelledby="hP">
+          <h2 id="hP" tabindex="-1">Uczestnicy</h2>
+          <p class="hint">Życzenia zobaczy tylko osoba, która wylosuje daną osobę. Jedna rzecz w linii, linki (https://…) będą klikalne. Wpisz je przed losowaniem: późniejsza zmiana wymaga nowych linków dla wszystkich.</p>
+          <div id="people"></div>
+          <form class="add" id="addF"><input id="addN" placeholder="Imię nowej osoby" autocomplete="off" maxlength="40"><button type="submit">Dodaj</button></form>
+          <p class="msg err" id="addMsg"></p>
+          <p class="sample" id="sampleNote">Na start wpisałem przykładowe osoby. Zmień je na swoje albo wyczyść listę na dole strony.</p>
+        </section>
+        <div class="stepnav"><a class="nextb" href="#organizuj/wykluczenia">Dalej: wykluczenia →</a></div>
+      </div>
+
+      <div class="panel" id="st-wykluczenia" hidden>
+        <section class="card" aria-labelledby="hG">
+          <h2 id="hG" tabindex="-1">Grupy</h2>
+          <p class="hint">Osoby z jednej grupy, np. małżonkowie albo domownicy, nie wylosują siebie nawzajem. Każdy może być tylko w jednej grupie.</p>
+          <div id="groups"></div>
+          <button id="addG">+ Nowa grupa</button>
+        </section>
+        <section class="card" aria-labelledby="hX">
+          <h2 id="hX">Pojedyncze wykluczenia</h2>
+          <p class="hint">Gdy ktoś konkretny nie powinien wylosować konkretnej osoby. Działa w jedną stronę: „Ola nie losuje Ani” nie zabrania Ani wylosować Oli.</p>
+          <div id="exl"></div>
+        </section>
+        <div class="stepnav"><a href="#organizuj/uczestnicy">← Wstecz</a><a class="nextb" href="#organizuj/losowanie">Dalej: losowanie →</a></div>
+      </div>
+
+      <div class="panel" id="st-losowanie" hidden>
+        <section class="card" aria-labelledby="hL">
+          <h2 id="hL" tabindex="-1">Losowanie</h2>
+          <p class="sum" id="sum"></p>
         <div class="opts">
           <label class="chk"><input type="checkbox" id="noMut"> Bez wzajemnych par (A losuje B i B losuje A)</label>
           <label class="chk" id="noPrevL" hidden><input type="checkbox" id="noPrev"> <span id="noPrevT">Bez par z poprzednich Mikołajek</span></label>
@@ -273,12 +325,16 @@ html:has(body.v-r),body.v-r{height:100%}
           <div><label class="lab" for="note">Notka od organizatora (opcjonalnie)</label><textarea id="note" maxlength="300" placeholder="np. zapakuj prezent tak, żeby nie było widać, od kogo jest"></textarea><p class="hint" style="margin:6px 0 0">Budżet, termin i notkę każdy zobaczy w swoim losie.</p></div>
           <div class="go"><button class="primary" id="drawB">Losuj</button><span class="msg" id="drawMsg"></span></div>
         </div>
+        </section>
+        <div class="stepnav"><a href="#organizuj/wykluczenia">← Wstecz</a></div>
+      </div>
+
+      <section class="panel" id="st-losy" hidden aria-labelledby="hR">
+        <h2 id="hR" tabindex="-1">Losy do wysłania</h2>
+        <div id="resBody"></div>
+        <div class="stepnav"><a href="#organizuj/losowanie">← Wstecz</a></div>
       </section>
     </div>
-    <section class="wrap" id="res" style="margin-top:32px" aria-labelledby="hR">
-      <h2 id="hR">Losy do wysłania</h2>
-      <div id="resBody"></div>
-    </section>
   </main>
   <footer class="band foot"><span>Dane zapisują się tylko w tej przeglądarce. Zrób kopię do pliku, żeby nie zgubić ich przy zmianie komputera.</span><div class="acts"><button id="expB">Zapisz kopię do pliku</button><button id="impB">Wczytaj z pliku</button><input type="file" id="impF" accept=".json,application/json" hidden><button id="clearB">Wyczyść wszystko</button></div></footer>
 </div>
@@ -324,6 +380,13 @@ html:has(body.v-r),body.v-r{height:100%}
 <script>
 {
 const BASE = '';
+// visit counter: only fixed paths are sent, never the address itself (a link holds an encrypted result)
+const gcQ = [];
+const gc = (path, event) => {
+  const f = () => { try { window.goatcounter.count({path, title: event ? path : 'Mikołajki', event: !!event}); } catch {} };
+  if (window.goatcounter && window.goatcounter.count) f(); else gcQ.push(f);
+};
+window.gcReady = () => gcQ.splice(0).forEach(f => f());
 const ITER = 150000;
 const KEY = 'mikolajki.v1';
 const A = 'abcdefghijklmnopqrstuvwxyz234567';
@@ -373,11 +436,10 @@ const sample = () => {
   const P = [['Ania','książki kryminalne\nciepłe skarpety, rozmiar 38'],['Bartek','coś do kawy\ngra planszowa: https://www.rebel.pl'],['Kasia','świeczka zapachowa\nkubek termiczny'],['Tomek','latarka czołowa\nzestaw bitów do wkrętarki'],['Babcia Zosia','dobra herbata\nkrzyżówki panoramiczne'],['Dziadek Henryk',''],['Ola','farby akrylowe\nnotes w kropki']];
   const people = P.map(([name, wish]) => ({id: uid(), name, wish}));
   const by = n => people.find(p => p.name === n).id;
-  const ex = {};
-  [['Ania','Bartek'],['Bartek','Ania'],['Kasia','Tomek'],['Tomek','Kasia'],['Babcia Zosia','Dziadek Henryk'],['Dziadek Henryk','Babcia Zosia'],['Ola','Ania']].forEach(([a, b]) => ex[by(a) + '>' + by(b)] = 1);
-  return norm({people, ex, budget: 'do 100 zł', date: '24.12 po kolacji, u babci', sample: true});
+  const groups = [['Ania','Bartek'],['Kasia','Tomek'],['Babcia Zosia','Dziadek Henryk']].map(g => g.map(by));
+  return norm({people, groups, ex: {[by('Ola') + '>' + by('Ania')]: 1}, budget: 'do 100 zł', date: '24.12 po kolacji, u babci', sample: true});
 };
-const norm = s => ({people: [], ex: {}, noMut: true, noPrev: false, note: '', budget: '', date: '', prev: null, draw: null, sample: false, ...s});
+const norm = s => ({people: [], groups: [], ex: {}, noMut: true, noPrev: false, note: '', budget: '', date: '', prev: null, draw: null, sample: false, ...s});
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || sample(); } catch { S = sample(); }
 if (S.sample) S = sample();
@@ -387,19 +449,28 @@ const usePrev = () => !!(S.noPrev && S.prev);
 const sig = () => {
   const a = [S.people, Object.keys(S.ex).filter(k => S.ex[k]).sort(), S.noMut, S.note];
   if (S.budget || S.date || usePrev()) a.push(S.budget, S.date, usePrev());
+  const gs = realGroups().map(g => g.slice().sort()).sort();
+  if (gs.length) a.push(gs);
   return JSON.stringify(a);
 };
+const realGroups = () => S.groups.filter(g => g.length > 1);
 // pairs are kept only lightly encoded, so they are not readable at a glance
 const hide = o => b32e(te.encode(JSON.stringify(o)));
 const unhide = s => JSON.parse(td.decode(b32d(s)));
 const lc = s => String(s).trim().toLowerCase();
 const name = id => (S.people.find(p => p.id === id) || {}).name || '';
-const banned = (g, r) => !!S.ex[g + '>' + r];
+const gidx = id => S.groups.findIndex(g => g.includes(id));
+const sameGroup = (a, b) => { const i = gidx(a); return i >= 0 && S.groups[i].includes(b); };
+const banned = (g, r) => !!S.ex[g + '>' + r] || sameGroup(g, r);
+const pl = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
+const exCount = () => { const ids = new Set(S.people.map(p => p.id)); return Object.keys(S.ex).filter(k => { const [a, b] = k.split('>'); return S.ex[k] && ids.has(a) && ids.has(b); }).length; };
 
 function stats() {
-  $('#sN').textContent = S.people.length;
-  const ids = new Set(S.people.map(p => p.id));
-  $('#sE').textContent = Object.keys(S.ex).filter(k => { const [a, b] = k.split('>'); return S.ex[k] && ids.has(a) && ids.has(b); }).length;
+  const n = S.people.length, g = realGroups().length, e = exCount();
+  $('#sN').textContent = n; $('#sNl').textContent = pl(n, 'osoba', 'osoby', 'osób');
+  $('#sG').textContent = g; $('#sGl').textContent = pl(g, 'grupa', 'grupy', 'grup');
+  $('#sE').textContent = e; $('#sEl').textContent = pl(e, 'wykluczenie', 'wykluczenia', 'wykluczeń');
+  $('#sum').textContent = `${n} ${pl(n, 'osoba', 'osoby', 'osób')} · ${g} ${pl(g, 'grupa', 'grupy', 'grup')} · ${e} ${pl(e, 'pojedyncze wykluczenie', 'pojedyncze wykluczenia', 'pojedynczych wykluczeń')}`;
   $('#sampleNote').hidden = !S.sample;
 }
 function renderPeople() {
@@ -409,24 +480,41 @@ function renderPeople() {
 const fit = el => { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
 const fitAll = () => document.querySelectorAll('#people textarea.w').forEach(fit);
 let fitW = innerWidth; addEventListener('resize', () => { if (innerWidth !== fitW) { fitW = innerWidth; fitAll(); } });
-function renderMx() {
+const nm0 = id => esc(name(id).trim() || '?');
+const addSel = (list, label, attrs = '') => list.length ? `<select class="addsel" aria-label="${esc(label)}"${attrs}><option value="">+ dodaj</option>${list.map(p => `<option value="${p.id}">${esc(p.name.trim() || '?')}</option>`).join('')}</select>` : '';
+function renderGroups() {
+  const free = S.people.filter(p => gidx(p.id) < 0);
+  $('#groups').innerHTML = S.groups.length ? S.groups.map((g, i) => `<div class="grp" data-g="${i}"><b>Grupa ${i + 1}</b><div class="chips">${g.map(id => `<span class="chip">${nm0(id)}<button data-rm="${id}" aria-label="Usuń ${nm0(id)} z grupy ${i + 1}">×</button></span>`).join('')}${addSel(free, `Dodaj osobę do grupy ${i + 1}`)}${!g.length && !free.length ? '<span class="lbl">Wszyscy są już w grupach</span>' : ''}</div><button class="x" data-delg aria-label="Usuń grupę ${i + 1}">×</button></div>`).join('') : '<p class="empty" style="padding:8px 0 0">Brak grup. Dodaj pierwszą, np. dla małżonków.</p>';
+  $('#addG').disabled = S.people.length < 2;
+}
+function renderEx() {
   const P = S.people;
-  if (P.length < 2) { $('#mx').innerHTML = ''; return; }
-  const head = '<thead><tr><th></th>' + P.map(p => `<th scope="col"><span>${esc(p.name || '?')}</span></th>`).join('') + '<th></th></tr></thead>';
-  const body = P.map(g => {
-    let ok = 0;
-    const cells = P.map(r => {
-      if (g.id === r.id) return '<td><button class="cell self" disabled aria-label="Ta sama osoba">·</button></td>';
-      const on = banned(g.id, r.id); if (!on) ok++;
-      return `<td><button class="cell${on ? ' on' : ''}" data-k="${g.id}>${r.id}" aria-pressed="${on}" aria-label="${esc(g.name)} nie losuje ${esc(r.name)}">${on ? '×' : ''}</button></td>`;
-    }).join('');
-    return `<tr><th scope="row">${esc(g.name || '?')}</th>${cells}<td class="cnt${ok ? '' : ' bad'}">${ok ? ok + ' do wyboru' : 'brak opcji'}</td></tr>`;
+  if (P.length < 2) { $('#exl').innerHTML = '<p class="empty">Dodaj najpierw co najmniej 2 osoby.</p>'; return; }
+  $('#exl').innerHTML = P.map(g => {
+    const others = P.filter(r => r.id !== g.id);
+    const exp = others.filter(r => S.ex[g.id + '>' + r.id]);
+    const grp = others.filter(r => !S.ex[g.id + '>' + r.id] && sameGroup(g.id, r.id));
+    const free = others.filter(r => !banned(g.id, r.id));
+    const ok = free.length;
+    return `<div class="exr" data-id="${g.id}"><span class="nm">${nm0(g.id)}</span><div class="chips">${exp.length || grp.length ? '<span class="lbl">nie losuje:</span>' : ''}${grp.map(r => `<span class="chip g">${nm0(r.id)}<small>grupa</small></span>`).join('')}${exp.map(r => `<span class="chip">${nm0(r.id)}<button data-rmx="${g.id}>${r.id}" aria-label="${nm0(g.id)} może jednak losować ${nm0(r.id)}">×</button></span>`).join('')}${addSel(free, `Kogo ${name(g.id).trim() || '?'} nie może wylosować`)}</div><span class="cnt${ok ? '' : ' bad'}">${ok ? ok + ' do wyboru' : 'brak opcji'}</span></div>`;
   }).join('');
-  $('#mx').innerHTML = head + '<tbody>' + body + '</tbody>';
+}
+const renderX = () => { renderGroups(); renderEx(); };
+// steps
+const STEPS = ['uczestnicy', 'wykluczenia', 'losowanie', 'losy'];
+let step = 'uczestnicy';
+function renderSteps() {
+  const D = S.draw, stale = !!D && D.sig !== sig();
+  document.querySelectorAll('#stepper a').forEach(a => {
+    const s = a.dataset.s;
+    if (s === step) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+    if (s === 'losy') { a.classList.toggle('off', !D); if (D) { a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); } else { a.setAttribute('aria-disabled', 'true'); a.tabIndex = -1; } a.querySelector('.dot').hidden = !stale; }
+  });
+  for (const s of STEPS) $('#st-' + s).hidden = s !== step;
 }
 function renderRes() {
   const D = S.draw, el = $('#resBody');
-  if (!D) { el.innerHTML = '<p class="empty">Po losowaniu pojawi się tu karteczka dla każdej osoby z linkiem i PIN-em do wysłania. Wyników nie zobaczysz.</p>'; return; }
+  if (!D) { el.innerHTML = '<p class="empty">Jeszcze nie losowano. Po losowaniu pojawi się tu karteczka dla każdej osoby z linkiem i PIN-em do wysłania. Wyników nie zobaczysz. <a href="#organizuj/losowanie">Przejdź do losowania</a></p>'; return; }
   const stale = D.sig !== sig();
   el.innerHTML = (stale ? '<div class="warn"><b>Dane zmieniły się po losowaniu.</b> Te linki pokazują stare wyniki. Wylosuj ponownie i wyślij wszystkim nowe linki i PIN-y.</div>' : '') +
     `<p class="hint" style="margin-top:12px">Wylosowano ${esc(D.when)}. Wyślij każdemu wiadomość z linkiem, a PIN inną drogą (osobny SMS albo ustnie).</p>` +
@@ -438,8 +526,8 @@ function renderOpts() {
   $('#noPrevL').hidden = !S.prev; $('#noPrev').checked = S.noPrev;
   if (S.prev) $('#noPrevT').textContent = `Bez par z poprzednich Mikołajek (losowanie z ${String(S.prev.when).split(' o ')[0]})`;
 }
-const all = () => { stats(); renderPeople(); renderMx(); renderRes(); renderOpts(); };
-const changed = (mx = true) => { S.sample = false; save(); stats(); if (mx) renderMx(); renderRes(); };
+const all = () => { stats(); renderPeople(); renderX(); renderRes(); renderOpts(); renderSteps(); };
+const changed = (x = true) => { S.sample = false; save(); stats(); if (x) renderX(); renderRes(); renderSteps(); };
 
 // dialog + toast
 let dlgRes = null;
@@ -472,20 +560,41 @@ $('#people').addEventListener('click', e => {
   if (!e.target.classList.contains('x')) return;
   const id = e.target.closest('.person').dataset.id;
   S.people = S.people.filter(p => p.id !== id);
-  for (const k of Object.keys(S.ex)) if (k.includes(id)) delete S.ex[k];
+  for (const k of Object.keys(S.ex)) if (k.split('>').includes(id)) delete S.ex[k];
+  S.groups = S.groups.map(g => g.filter(x => x !== id));
   renderPeople(); changed();
 });
 $('#addF').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('#addN').value.trim(); if (!v) return;
-  if (S.people.length >= 20) { $('#drawMsg').textContent = 'Maksymalnie 20 osób.'; return; }
+  if (S.people.length >= 20) { $('#addMsg').textContent = 'Maksymalnie 20 osób.'; return; }
+  $('#addMsg').textContent = '';
   S.people.push({id: uid(), name: v, wish: ''}); $('#addN').value = '';
   renderPeople(); changed(); $('#addN').focus();
 });
-$('#mx').addEventListener('click', e => {
-  const b = e.target.closest('.cell[data-k]'); if (!b) return;
-  const k = b.dataset.k; if (S.ex[k]) delete S.ex[k]; else S.ex[k] = 1;
-  changed(); const nb = document.querySelector(`.cell[data-k="${k}"]`); if (nb) nb.focus();
+// groups and single exclusions; after re-render, put focus back where it was
+const refocus = (...sels) => { for (const s of sels) { const el = document.querySelector(s); if (el) return el.focus(); } };
+$('#addG').onclick = () => { S.groups.push([]); changed(); refocus(`.grp[data-g="${S.groups.length - 1}"] select`); };
+$('#groups').addEventListener('click', e => {
+  const row = e.target.closest('.grp'); if (!row) return; const i = +row.dataset.g;
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { S.groups[i] = S.groups[i].filter(x => x !== rm.dataset.rm); changed(); refocus(`.grp[data-g="${i}"] select`, `.grp[data-g="${i}"] [data-delg]`); return; }
+  if (e.target.closest('[data-delg]')) { S.groups.splice(i, 1); changed(); refocus(S.groups.length ? '.grp:last-child [data-delg]' : '#addG'); }
+});
+$('#groups').addEventListener('change', e => {
+  const row = e.target.closest('.grp'); if (!row || !e.target.value) return; const i = +row.dataset.g;
+  if (gidx(e.target.value) < 0) S.groups[i].push(e.target.value);
+  changed(); refocus(`.grp[data-g="${i}"] select`, `.grp[data-g="${i}"] .chip:last-of-type button`);
+});
+$('#exl').addEventListener('click', e => {
+  const b = e.target.closest('[data-rmx]'); if (!b) return;
+  delete S.ex[b.dataset.rmx]; const g = b.dataset.rmx.split('>')[0];
+  changed(); refocus(`.exr[data-id="${g}"] select`);
+});
+$('#exl').addEventListener('change', e => {
+  const row = e.target.closest('.exr'); if (!row || !e.target.value) return;
+  S.ex[row.dataset.id + '>' + e.target.value] = 1;
+  changed(); refocus(`.exr[data-id="${row.dataset.id}"] select`, `.exr[data-id="${row.dataset.id}"] .chip:last-of-type button`);
 });
 $('#noMut').onchange = e => { S.noMut = e.target.checked; changed(false); };
 $('#note').oninput = e => { S.note = e.target.value; changed(false); };
@@ -507,7 +616,7 @@ $('#drawB').onclick = async () => {
   if (usePrev()) { try { old = new Set(unhide(S.prev.pairs).map(([g, r]) => lc(g) + '>' + lc(r))); } catch {} }
   const res = solve(ids, (g, r) => banned(g, r) || old.has(lc(nm(g)) + '>' + lc(nm(r))), S.noMut);
   if (!res) {
-    const tips = [...(usePrev() ? ['wyłącz „Bez par z poprzednich Mikołajek”'] : []), ...(S.noMut ? ['wyłącz „Bez wzajemnych par”'] : []), 'usuń część wykluczeń'];
+    const tips = [...(usePrev() ? ['wyłącz „Bez par z poprzednich Mikołajek”'] : []), ...(S.noMut ? ['wyłącz „Bez wzajemnych par”'] : []), ...(realGroups().length ? ['zmniejsz grupy'] : []), ...(exCount() || !realGroups().length ? ['usuń część wykluczeń'] : [])];
     return err('Przy tych ustawieniach nie da się wylosować. ' + (tips.length > 1 ? tips.slice(0, -1).join(', ') + ' lub ' + tips.at(-1) : tips[0]).replace(/^./, c => c.toUpperCase()) + '.');
   }
   const btn = $('#drawB'); btn.disabled = true;
@@ -524,9 +633,11 @@ $('#drawB').onclick = async () => {
     }
     const d = new Date();
     S.draw = {items, pairs: hide(P.map(p => [p.name, nm(res[p.id])])), sig: sig(), when: d.toLocaleDateString('pl-PL') + ' o ' + d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'})};
-    S.sample = false; save(); stats(); renderRes();
-    msg.textContent = 'Gotowe. Wylosowano ' + P.length + ' osób.';
-    $('#res').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    S.sample = false; save(); stats(); renderRes(); renderSteps();
+    msg.textContent = '';
+    gc('losowanie', true);
+    location.hash = '#organizuj/losy';
+    toast(`Gotowe. Wylosowano ${P.length} ${pl(P.length, 'osobę', 'osoby', 'osób')}.`);
   } catch (e) { err('Coś poszło nie tak przy szyfrowaniu. Spróbuj ponownie.'); }
   btn.disabled = false;
 };
@@ -553,11 +664,13 @@ async function newRound() {
   S.prev = {when: S.draw.when, pairs}; S.draw = null; S.noPrev = false;
   save(); all(); $('#drawMsg').textContent = '';
   toast('Gotowe. Zaznacz „Bez par z poprzednich Mikołajek”, żeby ich uniknąć.');
-  $('#noPrevL').scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  goStep('losowanie');
+  setTimeout(() => $('#noPrevL').scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}), 60);
 }
+const goStep = s => { const h = '#organizuj/' + s; if (location.hash === h) route(); else location.hash = h; };
 $('#clearB').onclick = async () => {
-  if (!await ask('Wyczyścić wszystko?', 'Usunę uczestników, wykluczenia, ustawienia, ostatnie losowanie i poprzednie Mikołajki z tej przeglądarki. Wysłane linki dalej będą działać.', 'Wyczyść')) return;
-  S = norm({}); save(); all(); $('#drawMsg').textContent = '';
+  if (!await ask('Wyczyścić wszystko?', 'Usunę uczestników, grupy, wykluczenia, ustawienia, ostatnie losowanie i poprzednie Mikołajki z tej przeglądarki. Wysłane linki dalej będą działać.', 'Wyczyść')) return;
+  S = norm({}); save(); all(); $('#drawMsg').textContent = ''; goStep('uczestnicy');
 };
 // backup file
 $('#expB').onclick = () => {
@@ -575,7 +688,9 @@ function clean(d) {
   const okItem = it => it && ['name', 'pin', 'tok'].every(k => typeof it[k] === 'string');
   const draw = d.draw && Array.isArray(d.draw.items) && d.draw.items.every(okItem) ? {items: d.draw.items.map(({name, pin, tok}) => ({name, pin, tok})), pairs: str(d.draw.pairs, 20000) || undefined, sig: str(d.draw.sig, 50000), when: str(d.draw.when, 40)} : null;
   const prev = d.prev && typeof d.prev.pairs === 'string' ? {when: str(d.prev.when, 40), pairs: str(d.prev.pairs, 20000)} : null;
-  return norm({people, ex, draw, prev, noMut: d.noMut !== false, noPrev: !!d.noPrev, note: str(d.note, 300), budget: str(d.budget, 60), date: str(d.date, 100)});
+  const ids = new Set(people.map(p => p.id)), seen = new Set();
+  const groups = (Array.isArray(d.groups) ? d.groups : []).slice(0, 20).map(g => (Array.isArray(g) ? g : []).filter(id => typeof id === 'string' && ids.has(id) && !seen.has(id) && seen.add(id))).filter(g => g.length);
+  return norm({people, groups, ex, draw, prev, noMut: d.noMut !== false, noPrev: !!d.noPrev, note: str(d.note, 300), budget: str(d.budget, 60), date: str(d.date, 100)});
 }
 $('#impF').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -583,7 +698,7 @@ $('#impF').onchange = async e => {
   try { const j = JSON.parse(await f.text()); if (j.app !== 'mikolajki') throw 0; d = clean(j.data); }
   catch { toast('To nie jest plik z kopią Mikołajek.'); return; }
   if (S.people.length && !S.sample && !await ask('Wczytać kopię?', `Zastąpię obecne dane danymi z pliku „${f.name}”.`, 'Wczytaj')) return;
-  S = d; save(); all(); $('#drawMsg').textContent = ''; toast('Wczytano kopię.');
+  S = d; save(); all(); $('#drawMsg').textContent = ''; toast('Wczytano kopię.'); goStep(S.draw ? 'losy' : 'uczestnicy');
 };
 
 // participant view
@@ -607,13 +722,24 @@ function rich(el, text) {
   }
   el.append(ul);
 }
-let tok = null;
-const view = v => { document.body.className = 'v-' + v; };
+let tok = null, cur = '';
+const view = v => { const was = cur; cur = v; document.body.className = 'v-' + v; if (v !== was && v !== 'r') gc(v === 'org' ? '/organizuj' : '/'); return was; };
 function route() {
   tok = null; document.title = 'Losowanie mikołajkowe';
   const h = location.hash.slice(1);
   if (openTok(h)) return;
-  if (h === 'organizuj') { view('org'); fitAll(); scrollTo(0, 0); return; }
+  if (h === 'organizuj' || h.startsWith('organizuj/')) {
+    let s = h.split('/')[1];
+    if (!STEPS.includes(s)) { s = S.draw ? 'losy' : 'uczestnicy'; try { history.replaceState(null, '', '#organizuj/' + s); } catch {} }
+    const was = view('org'), moved = was === 'org' && s !== step;
+    step = s; renderSteps();
+    if (s === 'uczestnicy') fitAll();
+    if (!moved) { scrollTo(0, 0); return; }
+    const top = $('#stepper').getBoundingClientRect().top + scrollY - 12;
+    if (scrollY > top) scrollTo(0, top);
+    const hd = $('#st-' + s + ' h2'); if (hd) hd.focus({preventScroll: true});
+    return;
+  }
   view('land');
   const has = S.people.length && !S.sample;
   for (const a of ['#navCta', '#heroCta']) $(a).textContent = has ? 'Wróć do swojego losowania' : 'Zorganizuj losowanie';
@@ -625,7 +751,7 @@ function openTok(text) {
   try {
     const who = td.decode(b32d(m[1]), {fatal: true});
     tok = m[2];
-    view('r');
+    view('r'); gc('/los');
     $('#rvT').textContent = 'Cześć, ' + who + '!';
     $('#rv').classList.remove('open'); $('#hideB').hidden = true; $('#pin').value = ''; $('#pinMsg').textContent = '';
     document.title = 'Los dla: ' + who;
@@ -676,5 +802,6 @@ route();
 all();
 }
 </script>
+<script data-goatcounter="https://mikolajki.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js" onload="window.gcReady && gcReady()"></script>
 </body>
 </html>
