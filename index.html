@@ -39,7 +39,9 @@ h2{font-size:24px}
 .card h2{margin-bottom:4px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 14px}
 .sample{font-size:13px;color:var(--mute);margin-top:10px}
-.person{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 44px;gap:8px;margin-bottom:8px}
+.person{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 44px;gap:8px;margin-bottom:10px;align-items:start}
+.person textarea.w{min-height:44px;height:44px;font-size:15px;transition:height .15s}
+.person textarea.w:focus,.person textarea.w.has{height:96px}
 input,textarea{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;min-height:44px}
 textarea{resize:vertical;min-height:70px}
 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -141,7 +143,10 @@ html:has(body.v-r),body.v-r{height:100%}
 @keyframes up{from{opacity:0;transform:translateY(30px)}}
 .result small{color:#53685f;font-size:15px}
 .result .who{font:clamp(34px,9vw,52px)/1.05 "Young Serif",serif;margin:6px 0 4px;overflow-wrap:anywhere}
-.result .box{text-align:left;background:#f1f6f3;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.result .box{text-align:left;background:#f1f6f3;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px;overflow-wrap:anywhere}
+.rt ul{margin:2px 0 0;padding-left:1.2em}
+.rt li{margin:3px 0}
+.rt a{color:#0f4a36;font-weight:600;text-underline-offset:2px}
 .result .box b{display:block;font-size:13px;color:#53685f;font-weight:600;margin-bottom:2px}
 .pinf{display:flex;gap:8px;justify-content:center;margin-top:20px}
 .pinf input{width:11ch;text-align:center;font-size:24px;letter-spacing:.2em;background:#fff;color:#10241c;border:0}
@@ -245,7 +250,7 @@ html:has(body.v-r),body.v-r{height:100%}
     <div class="wrap grid">
       <section class="card" aria-labelledby="hP">
         <h2 id="hP">Uczestnicy</h2>
-        <p class="hint">Życzenia zobaczy tylko osoba, która wylosuje daną osobę.</p>
+        <p class="hint">Życzenia zobaczy tylko osoba, która wylosuje daną osobę. Jedna rzecz w linii, linki (https://…) będą klikalne.</p>
         <div id="people"></div>
         <form class="add" id="addF"><input id="addN" placeholder="Imię nowej osoby" autocomplete="off" maxlength="40"><button type="submit">Dodaj</button></form>
         <p class="sample" id="sampleNote">Na start wpisałem przykładowe osoby. Zmień je na swoje albo wyczyść listę na dole strony.</p>
@@ -294,8 +299,8 @@ html:has(body.v-r),body.v-r{height:100%}
     <div class="result" id="result" aria-live="polite">
       <small>Kupujesz prezent dla</small>
       <div class="who" id="who"></div>
-      <div class="box" id="wish" hidden><b>Podpowiedzi</b><span></span></div>
-      <div class="box" id="rnote" hidden><b>Od organizatora</b><span></span></div>
+      <div class="box" id="wish" hidden><b>Podpowiedzi</b><div class="rt"></div></div>
+      <div class="box" id="rnote" hidden><b>Od organizatora</b><div class="rt"></div></div>
     </div>
     <form class="pinf" id="pinF"><input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="PIN"><button class="primary" type="submit">Odpakuj</button></form>
     <p class="msg" id="pinMsg"></p>
@@ -355,7 +360,7 @@ function solve(ids, banned, noMut) {
 }
 
 const sample = () => {
-  const P = [['Ania','książki kryminalne, ciepłe skarpety'],['Bartek','coś do kawy, gry planszowe'],['Kasia',''],['Tomek','narzędzia, latarka czołowa'],['Babcia Zosia','herbata, krzyżówki'],['Dziadek Henryk',''],['Ola','farby akrylowe, notes']];
+  const P = [['Ania','książki kryminalne\nciepłe skarpety, rozmiar 38'],['Bartek','coś do kawy\ngra planszowa: https://www.rebel.pl'],['Kasia',''],['Tomek','narzędzia, latarka czołowa'],['Babcia Zosia','herbata, krzyżówki'],['Dziadek Henryk',''],['Ola','farby akrylowe, notes']];
   const people = P.map(([name, wish]) => ({id: uid(), name, wish}));
   const by = n => people.find(p => p.name === n).id;
   const ex = {};
@@ -376,7 +381,7 @@ function stats() {
   $('#sampleNote').hidden = !S.sample;
 }
 function renderPeople() {
-  $('#people').innerHTML = S.people.length ? S.people.map(p => `<div class="person" data-id="${p.id}"><input class="n" value="${esc(p.name)}" maxlength="40" aria-label="Imię" id="n-${p.id}"><input class="w" value="${esc(p.wish)}" maxlength="200" placeholder="Życzenia (opcjonalnie)" aria-label="Życzenia: ${esc(p.name)}" id="w-${p.id}"><button class="x" aria-label="Usuń ${esc(p.name)}">×</button></div>`).join('') : '<p class="empty">Nikogo jeszcze nie ma. Dodaj co najmniej 3 osoby.</p>';
+  $('#people').innerHTML = S.people.length ? S.people.map(p => `<div class="person" data-id="${p.id}"><input class="n" value="${esc(p.name)}" maxlength="40" aria-label="Imię" id="n-${p.id}"><textarea class="w${p.wish ? ' has' : ''}" maxlength="600" placeholder="Życzenia, jedna rzecz w linii (opcjonalnie)" aria-label="Życzenia: ${esc(p.name)}" id="w-${p.id}">${esc(p.wish)}</textarea><button class="x" aria-label="Usuń ${esc(p.name)}">×</button></div>`).join('') : '<p class="empty">Nikogo jeszcze nie ma. Dodaj co najmniej 3 osoby.</p>';
 }
 function renderMx() {
   const P = S.people;
@@ -423,7 +428,7 @@ async function copy(text, label) {
 $('#people').addEventListener('input', e => {
   const row = e.target.closest('.person'); if (!row) return;
   const p = S.people.find(x => x.id === row.dataset.id);
-  if (e.target.classList.contains('n')) { p.name = e.target.value; changed(true); } else { p.wish = e.target.value; changed(false); }
+  if (e.target.classList.contains('n')) { p.name = e.target.value; changed(true); } else { p.wish = e.target.value; e.target.classList.toggle('has', !!p.wish); changed(false); }
 });
 $('#people').addEventListener('click', e => {
   if (!e.target.classList.contains('x')) return;
@@ -490,6 +495,26 @@ $('#clearB').onclick = async () => {
 };
 
 // participant view
+function rich(el, text) {
+  el.textContent = '';
+  const ul = document.createElement('ul');
+  for (const raw of String(text).split(/\n+/)) {
+    const line = raw.replace(/^\s*[-•*·–]\s*/, '').trim(); if (!line) continue;
+    const li = document.createElement('li'); let last = 0;
+    for (const m of line.matchAll(/https?:\/\/[^\s<>"]+/g)) {
+      const u = m[0].replace(/[.,;:!?)\]]+$/, '');
+      let x = null; try { x = new URL(u); } catch {}
+      if (!x || !/^https?:$/.test(x.protocol)) continue;
+      li.append(line.slice(last, m.index));
+      const a = document.createElement('a'); a.href = x.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      let path = x.pathname; try { path = decodeURIComponent(path); } catch {} path = path.replace(/\/$/, '');
+      a.textContent = x.hostname.replace(/^www\./, '') + (path ? (path.length > 26 ? path.slice(0, 26) + '…' : path) : '');
+      li.append(a); last = m.index + u.length;
+    }
+    li.append(line.slice(last)); ul.append(li);
+  }
+  el.append(ul);
+}
 let tok = null;
 const view = v => { document.body.className = 'v-' + v; };
 function route() {
@@ -536,8 +561,8 @@ $('#pinF').addEventListener('submit', async e => {
   try {
     const d = await unseal(tok, pin);
     $('#who').textContent = d.r;
-    $('#wish').hidden = !d.w; $('#wish span').textContent = d.w || '';
-    $('#rnote').hidden = !d.n; $('#rnote span').textContent = d.n || '';
+    $('#wish').hidden = !d.w; rich($('#wish .rt'), d.w || '');
+    $('#rnote').hidden = !d.n; rich($('#rnote .rt'), d.n || '');
     m.textContent = ''; $('#rv').classList.add('open'); $('#hideB').hidden = false;
   } catch { m.className = 'msg err'; m.textContent = 'Zły PIN. Sprawdź cyfry i spróbuj jeszcze raz.'; }
 });
