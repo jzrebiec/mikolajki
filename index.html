@@ -125,6 +125,13 @@ label.lab{font-size:14px;font-weight:500;display:block;margin-bottom:6px}
 .newyr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
 .newyr .hint{margin:0}
 .foot .acts{display:flex;flex-wrap:wrap;gap:8px}
+.cloud{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}
+.cloud span{color:var(--mute);font-size:14px}
+.cloud button{font-size:14px;min-height:40px}
+.qr{width:200px;margin:4px auto 14px;background:#fff;border-radius:8px;padding:6px}
+.qr svg{display:block;width:100%;height:auto}
+.dlg .go .del{margin-right:auto;color:var(--red)}
+.dlg .hint{margin:12px 0 18px}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
 .dlg.show{display:flex}
 .dlg .card{background:var(--bg);max-width:440px;width:100%}
@@ -266,8 +273,8 @@ html:has(body.v-r),body.v-r{height:100%}
     <h2 id="hPriv">Tajemnica zostaje tajemnicą</h2>
     <div class="priv">
       <div><b>Organizator nie widzi wyników</b><p>Po losowaniu widzisz tylko imiona i przyciski do kopiowania. Par nie pokazujemy nigdzie.</p></div>
-      <div><b>Każdy los jest zaszyfrowany</b><p>Wynik siedzi w linku, zamknięty 6-cyfrowym PIN-em tej jednej osoby. Bez PIN-u link nic nie zdradza.</p></div>
-      <div><b>Nic nie trafia na serwer</b><p>Losowanie odbywa się w Twojej przeglądarce. Lista osób zostaje tylko na Twoim urządzeniu. Liczymy anonimowo odwiedziny (GoatCounter, bez ciasteczek). Treść losów nigdy nie opuszcza Twojej przeglądarki.</p></div>
+      <div><b>Każdy los jest zaszyfrowany</b><p>Wynik jest zamknięty 6-cyfrowym PIN-em tej jednej osoby. Bez PIN-u link nic nie zdradza.</p></div>
+      <div><b>Serwer dostaje tylko szyfr</b><p>Losowanie odbywa się w Twojej przeglądarce. Na serwer trafia tylko zaszyfrowany los, którego bez PIN-u nie odczyta nikt, także my. Kasuje się sam po 30 dniach. Lista osób zostaje na Twoim urządzeniu, chyba że włączysz jej zaszyfrowaną kopię, żeby organizować na kilku urządzeniach. Liczymy anonimowo odwiedziny (GoatCounter, bez ciasteczek).</p></div>
       <div><b>Podpowiedzi dla obdarowującego</b><p>Życzenia danej osoby zobaczy tylko ten, kto ją wylosował, razem z budżetem, terminem i Twoją notką.</p></div>
     </div>
   </section>
@@ -280,6 +287,8 @@ html:has(body.v-r),body.v-r{height:100%}
       <div><h3>Ile to kosztuje?</h3><p>Nic. Losowanie jest darmowe i bez reklam.</p></div>
       <div><h3>Jak sprawić, żeby małżonkowie nie wylosowali siebie nawzajem?</h3><p>Połącz ich w grupę w kroku „Wykluczenia”. Osoby z jednej grupy nie wylosują siebie nawzajem. Możesz też dodać pojedyncze wykluczenia, np. „Ola nie losuje Ani”.</p></div>
       <div><h3>Co, jeśli ktoś zgubi PIN albo link?</h3><p>Organizator ma je na swoim urządzeniu w kroku „Losy” i może wysłać jeszcze raz, nie zaglądając w wynik.</p></div>
+      <div><h3>Jak długo działają linki?</h3><p>30 dni od losowania. Potem los sam znika z serwera. Organizator może przedłużyć ważność o kolejne 30 dni jednym przyciskiem w kroku „Losy”.</p></div>
+      <div><h3>Czy mogę organizować na telefonie i na komputerze?</h3><p>Tak. W „Organizuj” kliknij „Otwórz na innym urządzeniu” i zeskanuj kod telefonem. Zmiany zapisują się na obu urządzeniach w zaszyfrowanej kopii.</p></div>
       <div><h3>Czy można losować co roku bez powtórek?</h3><p>Tak. „Zacznij nowe Mikołajki” zachowuje listę osób, a opcja „Bez par z poprzednich Mikołajek” pilnuje, żeby nikt nie trafił na tę samą osobę co poprzednio.</p></div>
     </div>
   </section>
@@ -363,7 +372,7 @@ html:has(body.v-r),body.v-r{height:100%}
       </section>
     </div>
   </main>
-  <footer class="band foot"><span>Dane zapisują się tylko w tej przeglądarce. Zrób kopię do pliku, żeby nie zgubić ich przy zmianie komputera.</span><div class="acts"><button id="expB">Zapisz kopię do pliku</button><button id="impB">Wczytaj z pliku</button><input type="file" id="impF" accept=".json,application/json" hidden><button id="clearB">Wyczyść wszystko</button></div></footer>
+  <footer class="band foot"><span id="footT"></span><div class="acts"><button id="syncB">Otwórz na innym urządzeniu</button><button id="expB">Zapisz kopię do pliku</button><button id="impB">Wczytaj z pliku</button><input type="file" id="impF" accept=".json,application/json" hidden><button id="clearB">Wyczyść wszystko</button></div></footer>
 </div>
 
 <div id="reveal">
@@ -401,12 +410,14 @@ html:has(body.v-r),body.v-r{height:100%}
   </div>
 </div>
 
+<div class="dlg" id="sdlg" role="dialog" aria-modal="true" aria-labelledby="sdT"><div class="card"><h2 id="sdT">Otwórz na innym urządzeniu</h2><p>Zeskanuj kod telefonem albo wyślij sobie ten link. Zmiany będą się zapisywać na wszystkich Twoich urządzeniach.</p><div class="qr" id="sdQ"></div><div class="add"><input id="sdL" readonly aria-label="Link organizatora"><button id="sdC">Kopiuj</button></div><p class="hint">Kto ma ten link, widzi wszystko, także PIN-y. Nie wysyłaj go uczestnikom. Kopia w chmurze jest zaszyfrowana i kasuje się 13 miesięcy po ostatnim użyciu.</p><div class="go"><button class="del" id="sdDel">Usuń z chmury</button><button class="primary" id="sdX">Zamknij</button></div></div></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><h2 id="dlgT">Na pewno?</h2><p id="dlgP"></p><div class="go"><button id="dlgNo">Anuluj</button><button class="primary" id="dlgOk">OK</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
 const BASE = '';
+const API = (() => { try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('mikolajki.api')) return localStorage.getItem('mikolajki.api'); } catch {} return 'https://mikolajki.WORKERS_SUBDOMAIN.workers.dev'; })();
 // visit counter: only fixed paths are sent, never the address itself (a link holds an encrypted result)
 const gcQ = [];
 const gc = (path, event) => {
@@ -425,6 +436,31 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const b32e = u8 => { let s = '', v = 0, b = 0; for (const x of u8) { v = (v << 8) | x; b += 8; while (b >= 5) { s += A[(v >>> (b - 5)) & 31]; b -= 5; } v &= (1 << b) - 1; } if (b > 0) s += A[(v << (5 - b)) & 31]; return s; };
 const b32d = s => { let v = 0, b = 0; const o = []; for (const c of s) { const i = A.indexOf(c); if (i < 0) throw new Error('bad'); v = (v << 5) | i; b += 5; if (b >= 8) { o.push((v >>> (b - 8)) & 255); b -= 8; v &= (1 << b) - 1; } } return new Uint8Array(o); };
 const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const cat = (a, b) => { const o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
+const sha = async t => new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(t)));
+const aesKey = async t => crypto.subtle.importKey('raw', await sha(t), 'AES-GCM', false, ['encrypt', 'decrypt']);
+const enc = async (k, text) => { const iv = rnd(12); return b32e(cat(iv, new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k, te.encode(text))))); };
+const dec = async (k, b) => { const all = b32d(b); return td.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: all.slice(0, 12)}, k, all.slice(12))); };
+async function api(method, path, body, key) {
+  const headers = {}; if (body) headers['content-type'] = 'application/json'; if (key) headers['x-key'] = key;
+  const data = body && JSON.stringify(body);
+  const r = await fetch(API + path, {method, headers, body: data, keepalive: !!data && data.length < 60000, signal: AbortSignal.timeout(10000)});
+  if (!r.ok) { let d = null; try { d = await r.json(); } catch {} throw Object.assign(new Error('api ' + r.status), {status: r.status, data: d}); }
+  return r.status === 204 ? null : r.json();
+}
+// short links: the draw is stored as one record; each person's part is found by a hash of their key and encrypted with it
+const pkKeys = async pk => ({look: Array.from((await sha('l:' + pk)).slice(0, 16), x => x.toString(16).padStart(2, '0')).join(''), k: await aesKey('k:' + pk)});
+async function upload(items) {
+  const key = b32e(rnd(16)), body = {}, pks = [];
+  for (const it of items) { const pk = b32e(rnd(10)), {look, k} = await pkKeys(pk); body[look] = await enc(k, it.tok); pks.push(pk); }
+  const r = await api('POST', '/d', {key, items: body});
+  return {cloud: {id: r.id, key, exp: r.exp}, short: pks.map(pk => 'los-' + r.id + pk)};
+}
+const dropCloud = c => { if (c) api('DELETE', '/d/' + c.id, null, c.key).catch(() => {}); };
+const fmtDay = sec => new Date(sec * 1000).toLocaleDateString('pl-PL', {day: 'numeric', month: 'long'});
+const SKEY = 'mikolajki.sync';
+let SY = null; try { SY = JSON.parse(localStorage.getItem(SKEY)); } catch {}
+let pushT = 0, pushing = false, gen = 0, applying = false, pulledAt = 0;
 const newPin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
 async function dkey(pin, salt) {
   const base = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey']);
@@ -471,7 +507,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || sample(); } catch { S = sample(); }
 if (S.sample) S = sample();
 S = norm(S);
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} syncTouch(); };
 const usePrev = () => !!(S.noPrev && S.prev);
 const sig = () => {
   const a = [S.people, Object.keys(S.ex).filter(k => S.ex[k]).sort(), S.noMut, S.note];
@@ -544,9 +580,15 @@ function renderRes() {
   if (!D) { el.innerHTML = '<p class="empty">Jeszcze nie losowano. Po losowaniu pojawi się tu karteczka dla każdej osoby z linkiem i PIN-em do wysłania. Wyników nie zobaczysz. <a href="#organizuj/losowanie">Przejdź do losowania</a></p>'; return; }
   const stale = D.sig !== sig();
   el.innerHTML = (stale ? '<div class="warn"><b>Dane zmieniły się po losowaniu.</b> Te linki pokazują stare wyniki. Wylosuj ponownie i wyślij wszystkim nowe linki i PIN-y.</div>' : '') +
-    `<p class="hint" style="margin-top:12px">Wylosowano ${esc(D.when)}. Wyślij każdemu wiadomość z linkiem, a PIN inną drogą (osobny SMS albo ustnie).</p>` +
+    `<p class="hint" style="margin-top:12px">Wylosowano ${esc(D.when)}. Wyślij każdemu wiadomość z linkiem, a PIN inną drogą (osobny SMS albo ustnie).</p>` + cloudLine(D) +
     '<div class="tags">' + D.items.map((it, i) => `<div class="tag"><h3>${esc(it.name)}</h3><div class="pin">PIN: ${esc(it.pin)}</div><div class="btns"><button class="main" data-c="msg" data-i="${i}">${canShare ? 'Wyślij wiadomość' : 'Kopiuj wiadomość'}</button><button data-c="link" data-i="${i}">Kopiuj link</button><button data-c="pin" data-i="${i}">${canShare ? 'Wyślij PIN' : 'Kopiuj PIN'}</button></div></div>`).join('') + '</div>' +
     '<div class="newyr"><button id="newB">Zacznij nowe Mikołajki</button><p class="hint">Na przyszły rok: odkłada to losowanie na bok, żeby w nowym można było uniknąć tych samych par. Wysłane linki dalej działają.</p></div>';
+}
+function cloudLine(D) {
+  const c = D.cloud;
+  if (c && c.exp * 1000 > Date.now()) return `<div class="cloud"><span>Linki ważne do <b>${esc(fmtDay(c.exp))}</b>. Potem losy same znikną z serwera.</span><button id="renewB">Przedłuż o 30 dni</button></div>`;
+  if (c) return '<div class="warn">Krótkie linki wygasły i już nie działają. <div class="cloud"><button id="shortB">Utwórz nowe krótkie linki</button><span>Trzeba je będzie wysłać jeszcze raz. PIN-y się nie zmienią.</span></div></div>';
+  return '<div class="cloud"><span>Linki są długie i niektóre komunikatory je ucinają.</span><button id="shortB">Skróć linki</button></div>';
 }
 function renderOpts() {
   $('#noMut').checked = S.noMut; $('#note').value = S.note; $('#budget').value = S.budget; $('#date').value = S.date;
@@ -558,7 +600,7 @@ const changed = (x = true) => { S.sample = false; save(); stats(); if (x) render
 
 // dialog + toast
 let dlgRes = null;
-const ask = (title, text, ok) => new Promise(res => { $('#dlgT').textContent = title; $('#dlgP').textContent = text; $('#dlgOk').textContent = ok; $('#dlg').classList.add('show'); dlgRes = res; $('#dlgOk').focus(); });
+const ask = (title, text, ok, no = 'Anuluj') => new Promise(res => { $('#dlgT').textContent = title; $('#dlgP').textContent = text; $('#dlgOk').textContent = ok; $('#dlgNo').textContent = no; $('#dlg').classList.add('show'); dlgRes = res; $('#dlgOk').focus(); });
 const closeDlg = v => { $('#dlg').classList.remove('show'); if (dlgRes) dlgRes(v); dlgRes = null; };
 $('#dlgOk').onclick = () => closeDlg(true);
 $('#dlgNo').onclick = () => closeDlg(false);
@@ -658,19 +700,42 @@ $('#drawB').onclick = async () => {
       const tok = 'los-' + b32e(te.encode(p.name)) + '-' + await seal(data, pin);
       items.push({name: p.name, pin, tok});
     }
+    msg.textContent = 'Tworzę krótkie linki…';
+    let cloud = null;
+    try { const u = await upload(items); items.forEach((it, i) => { it.s = u.short[i]; }); cloud = u.cloud; } catch {}
+    dropCloud(S.draw && S.draw.cloud);
     const d = new Date();
-    S.draw = {items, pairs: hide(P.map(p => [p.name, nm(res[p.id])])), sig: sig(), when: d.toLocaleDateString('pl-PL') + ' o ' + d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'})};
+    S.draw = {items, cloud, pairs: hide(P.map(p => [p.name, nm(res[p.id])])), sig: sig(), when: d.toLocaleDateString('pl-PL') + ' o ' + d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'})};
     S.sample = false; save(); stats(); renderRes(); renderSteps();
     msg.textContent = '';
     gc('losowanie', true);
     location.hash = '#organizuj/losy';
-    toast(`Gotowe. Wylosowano ${P.length} ${pl(P.length, 'osobę', 'osoby', 'osób')}.`);
+    toast(cloud ? `Gotowe. Wylosowano ${P.length} ${pl(P.length, 'osobę', 'osoby', 'osób')}.` : 'Wylosowano, ale nie udało się połączyć z serwerem, więc linki są długie. Skrócisz je później w tym kroku.');
+    push();
   } catch (e) { err('Coś poszło nie tak przy szyfrowaniu. Spróbuj ponownie.'); }
   btn.disabled = false;
 };
-const linkOf = it => new URL('los/', BASE || location.href).href + '#' + it.tok;
+const linkOf = it => new URL('los/', BASE || location.href).href + '#' + (it.s || it.tok);
+async function shortenDraw(btn) {
+  const D = S.draw; btn.disabled = true; btn.textContent = 'Skracam…';
+  try {
+    const {cloud, short} = await upload(D.items);
+    if (S.draw !== D) return dropCloud(cloud);
+    const old = D.cloud; D.items.forEach((it, i) => { it.s = short[i]; }); D.cloud = cloud;
+    save(); renderRes(); dropCloud(old);
+    toast('Gotowe, linki są krótkie. Wysłane wcześniej długie linki dalej działają.');
+  } catch { btn.disabled = false; btn.textContent = 'Spróbuj ponownie'; toast('Nie udało się połączyć z serwerem. Spróbuj za chwilę.'); }
+}
+async function renewDraw(btn) {
+  const D = S.draw; btn.disabled = true;
+  try { const r = await api('POST', `/d/${D.cloud.id}/renew`, null, D.cloud.key); D.cloud.exp = r.exp; toast('Przedłużono do ' + fmtDay(r.exp) + '.'); }
+  catch (e) { if (e.status === 404) D.cloud.exp = 0; else { btn.disabled = false; toast('Nie udało się połączyć z serwerem. Spróbuj za chwilę.'); return; } }
+  save(); renderRes();
+}
 $('#resBody').addEventListener('click', e => {
   if (e.target.id === 'newB') return newRound();
+  if (e.target.id === 'shortB') return shortenDraw(e.target);
+  if (e.target.id === 'renewB') return renewDraw(e.target);
   const b = e.target.closest('button[data-c]'); if (!b) return;
   const it = S.draw.items[+b.dataset.i];
   if (b.dataset.c === 'link') copy(linkOf(it), 'Link');
@@ -678,7 +743,7 @@ $('#resBody').addEventListener('click', e => {
   else send(`Cześć ${it.name}! Oto Twój los na Mikołajki: ${linkOf(it)}\nPIN do otwarcia dostaniesz ode mnie osobno.`, 'Wiadomość');
 });
 async function newRound() {
-  if (!await ask('Zacząć nowe Mikołajki?', 'Obecne losowanie odłożę na bok jako poprzednie. Linki znikną z tej strony, ale te już wysłane dalej działają. Lista osób, życzenia i wykluczenia zostają.', 'Zacznij nowe')) return;
+  if (!await ask('Zacząć nowe Mikołajki?', 'Obecne losowanie odłożę na bok jako poprzednie, a jego losy usunę z serwera, więc wysłane krótkie linki przestaną działać. Lista osób, życzenia i wykluczenia zostają.', 'Zacznij nowe')) return;
   let pairs = S.draw.pairs;
   if (!pairs) { // draws made before pairs were kept: read them back from the links
     try {
@@ -688,6 +753,7 @@ async function newRound() {
       pairs = hide(list);
     } catch { toast('Nie udało się odłożyć losowania. Spróbuj ponownie.'); return; }
   }
+  dropCloud(S.draw.cloud);
   S.prev = {when: S.draw.when, pairs}; S.draw = null; S.noPrev = false;
   save(); all(); $('#drawMsg').textContent = '';
   toast('Gotowe. Zaznacz „Bez par z poprzednich Mikołajek”, żeby ich uniknąć.');
@@ -696,7 +762,9 @@ async function newRound() {
 }
 const goStep = s => { const h = '#organizuj/' + s; if (location.hash === h) route(); else location.hash = h; };
 $('#clearB').onclick = async () => {
-  if (!await ask('Wyczyścić wszystko?', 'Usunę uczestników, grupy, wykluczenia, ustawienia, ostatnie losowanie i poprzednie Mikołajki z tej przeglądarki. Wysłane linki dalej będą działać.', 'Wyczyść')) return;
+  if (!await ask('Wyczyścić wszystko?', 'Usunę uczestników, grupy, wykluczenia, ustawienia, ostatnie losowanie i poprzednie Mikołajki z tej przeglądarki. Losy usunę z serwera, więc wysłane krótkie linki przestaną działać.' + (SY ? ' Kopię w chmurze też usunę.' : ''), 'Wyczyść')) return;
+  if (S.draw) dropCloud(S.draw.cloud);
+  if (SY) { api('DELETE', '/c/' + SY.id, null, (await syKeys(SY.sec)).auth).catch(() => {}); SY = null; saveSY(); }
   S = norm({}); save(); all(); $('#drawMsg').textContent = ''; goStep('uczestnicy');
 };
 // backup file
@@ -713,7 +781,8 @@ function clean(d) {
   const people = d.people.slice(0, 20).map(p => ({id: str(p && p.id, 20) || uid(), name: str(p && p.name, 40), wish: str(p && p.wish, 600)}));
   const ex = {}; for (const k of Object.keys(d.ex || {})) if (/^[\w]+>[\w]+$/.test(k) && d.ex[k]) ex[k] = 1;
   const okItem = it => it && ['name', 'pin', 'tok'].every(k => typeof it[k] === 'string');
-  const draw = d.draw && Array.isArray(d.draw.items) && d.draw.items.every(okItem) ? {items: d.draw.items.map(({name, pin, tok}) => ({name, pin, tok})), pairs: str(d.draw.pairs, 20000) || undefined, sig: str(d.draw.sig, 50000), when: str(d.draw.when, 40)} : null;
+  const c = d.draw && d.draw.cloud, cloud = c && /^[a-z2-7]{8}$/.test(c.id) && typeof c.key === 'string' && c.key.length < 100 && Number.isFinite(c.exp) ? {id: c.id, key: c.key, exp: c.exp} : null;
+  const draw = d.draw && Array.isArray(d.draw.items) && d.draw.items.every(okItem) ? {cloud, items: d.draw.items.map(({name, pin, tok, s}) => ({name, pin, tok, ...(cloud && /^los-[a-z2-7]{24}$/.test(s) ? {s} : {})})), pairs: str(d.draw.pairs, 20000) || undefined, sig: str(d.draw.sig, 50000), when: str(d.draw.when, 40)} : null;
   const prev = d.prev && typeof d.prev.pairs === 'string' ? {when: str(d.prev.when, 40), pairs: str(d.prev.pairs, 20000)} : null;
   const ids = new Set(people.map(p => p.id)), seen = new Set();
   const groups = (Array.isArray(d.groups) ? d.groups : []).slice(0, 20).map(g => (Array.isArray(g) ? g : []).filter(id => typeof id === 'string' && ids.has(id) && !seen.has(id) && seen.add(id))).filter(g => g.length);
@@ -753,13 +822,16 @@ let tok = null, cur = '';
 const view = v => { const was = cur; cur = v; document.body.className = 'v-' + v; if (v !== was && v !== 'r') gc(v === 'org' ? '/organizuj' : '/'); return was; };
 const TITLE = document.title;
 function route() {
-  tok = null; document.title = TITLE;
-  const h = location.hash.slice(1);
+  tok = null; document.title = TITLE; openSeq++;
+  let h = location.hash.slice(1);
+  const om = /^org-([a-z2-7]{8})-([a-z2-7]{26})$/.exec(h);
+  if (om) { h = 'organizuj'; try { history.replaceState(null, '', '#organizuj'); } catch {} openOrg(om[1], om[2]); }
   if (openTok(h)) return;
   if (h === 'organizuj' || h.startsWith('organizuj/')) {
     let s = h.split('/')[1];
     if (!STEPS.includes(s)) { s = S.draw ? 'losy' : 'uczestnicy'; try { history.replaceState(null, '', '#organizuj/' + s); } catch {} }
     const was = view('org'), moved = was === 'org' && s !== step;
+    if (moved) push();
     step = s; renderSteps();
     if (s === 'uczestnicy') fitAll();
     if (!moved) { scrollTo(0, 0); return; }
@@ -773,14 +845,18 @@ function route() {
   for (const a of ['#navCta', '#heroCta']) $(a).textContent = has ? 'Wróć do swojego losowania' : 'Zorganizuj losowanie';
   if (h) scrollTo(0, 0);
 }
-function openTok(text) {
-  const m = /los-([a-z2-7]+)-([a-z2-7]+)/.exec(String(text || '').toLowerCase());
-  if (!m) return false;
+let openSeq = 0;
+const rvReset = () => { $('#rv').classList.remove('open'); $('#hideB').hidden = true; $('#pin').value = ''; $('#pinMsg').textContent = ''; $('#who').textContent = ''; };
+function openTok(text, quiet) {
+  const t = String(text || '').toLowerCase();
+  const m = /los-([a-z2-7]+)-([a-z2-7]+)/.exec(t);
+  if (!m) { const sh = /los-([a-z2-7]{8})([a-z2-7]{16})(?![a-z2-7])/.exec(t); if (!sh) return false; openShort(sh[1], sh[2]); return true; }
   try {
     const who = td.decode(b32d(m[1]), {fatal: true});
-    tok = m[2];
-    view('r'); gc('/los');
+    tok = m[2]; openSeq++;
+    view('r'); if (!quiet) gc('/los');
     $('#rvT').textContent = 'Cześć, ' + who + '!';
+    $('#rvP').textContent = 'Wpisz 6-cyfrowy PIN, który dostałeś osobno.'; $('#pinF').hidden = false;
     $('#rv').classList.remove('open'); $('#hideB').hidden = true; $('#pin').value = ''; $('#pinMsg').textContent = '';
     document.title = 'Los dla: ' + who;
     scrollTo(0, 0);
@@ -788,10 +864,24 @@ function openTok(text) {
     return true;
   } catch { tok = null; return false; }
 }
+async function openShort(id, pk) {
+  const n = ++openSeq; tok = null;
+  view('r'); gc('/los'); rvReset(); document.title = TITLE;
+  $('#rvT').textContent = 'Otwieram los…'; $('#rvP').textContent = ''; $('#pinF').hidden = true;
+  const fail = (h, p) => { if (n !== openSeq) return; $('#rvT').textContent = h; $('#rvP').textContent = p; };
+  try {
+    const {look, k} = await pkKeys(pk);
+    const r = await fetch(`${API}/d/${id}/${look}`, {signal: AbortSignal.timeout(10000)});
+    if (r.status === 404) return fail('Ten los wygasł', 'Losy znikają z serwera 30 dni po losowaniu albo gdy organizator losuje od nowa. Poproś organizatora o nowy link.');
+    if (!r.ok) throw 0;
+    const long = await dec(k, (await r.json()).b);
+    if (n === openSeq) openTok(long, true);
+  } catch { fail('Nie udało się otworzyć losu', 'Sprawdź połączenie z internetem i odśwież stronę.'); }
+}
 $('#haveF').addEventListener('submit', e => {
   e.preventDefault();
   const ok = openTok($('#haveI').value);
-  $('#haveMsg').textContent = ok ? '' : 'Nie rozpoznaję tego kodu. Wklej cały kod zaczynający się od „los-”.';
+  $('#haveMsg').textContent = ok ? '' : 'Nie rozpoznaję tego kodu. Wklej cały link albo kod zaczynający się od „los-”.';
   if (ok) $('#haveI').value = '';
 });
 $('#backB').onclick = () => {
@@ -817,6 +907,168 @@ $('#pinF').addEventListener('submit', async e => {
 });
 $('#pin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
 $('#hideB').onclick = () => { $('#rv').classList.remove('open'); $('#hideB').hidden = true; $('#pin').value = ''; $('#who').textContent = ''; };
+
+// settings sync: encrypted with a key that only the organizer link holds
+// QR code, byte mode, error correction M, versions 1–10 (up to 213 bytes). Follows the qrcodegen algorithm (Project Nayuki, MIT).
+const qrSvg = text => {
+  const data = [...new TextEncoder().encode(text)];
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const cap = v => Math.floor(raw(v) / 8) - ECC[v] * BLK[v];
+  let ver = 1; while (ver <= 10 && 4 + (ver < 10 ? 8 : 16) + data.length * 8 > cap(ver) * 8) ver++;
+  if (ver > 10) throw new Error('too long');
+  const bits = [], put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(data.length, ver < 10 ? 8 : 16); data.forEach(b => put(b, 8));
+  const dc = cap(ver);
+  put(0, Math.min(4, dc * 8 - bits.length)); put(0, (8 - bits.length % 8) % 8);
+  for (let p = 0xEC; bits.length < dc * 8; p ^= 0xEC ^ 0x11) put(p, 8);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(bits.slice(i, i + 8).reduce((a, b) => a << 1 | b, 0));
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const deg = ECC[ver], div = Array(deg).fill(0); div[deg - 1] = 1;
+  for (let i = 0, root = 1; i < deg; i++) { for (let j = 0; j < deg; j++) { div[j] = mul(div[j], root); if (j + 1 < deg) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+  const rem = d => { const r = Array(deg).fill(0); for (const b of d) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); } return r; };
+  const nb = BLK[ver], total = Math.floor(raw(ver) / 8), nShort = nb - total % nb, shortLen = Math.floor(total / nb), blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) { const d = cw.slice(k, k + shortLen - deg + (i < nShort ? 0 : 1)); k += d.length; const e = rem(d); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+  const all = []; for (let i = 0; i < blocks[0].length; i++) for (let j = 0; j < nb; j++) if (i !== shortLen - deg || j >= nShort) all.push(blocks[j][i]);
+  const size = ver * 4 + 17, M = [...Array(size)].map(() => Array(size).fill(false)), F = M.map(r => r.slice());
+  const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (x, y) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy; if (xx >= 0 && xx < size && yy >= 0 && yy < size) set(xx, yy, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  if (ver > 1) {
+    const n = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2, pos = [6];
+    for (let p = size - 7; pos.length < n; p -= step) pos.splice(1, 0, p);
+    pos.forEach((a, i) => pos.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  }
+  const format = mask => {
+    const d = mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = (d << 10 | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, g(i));
+    set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i));
+    set(8, size - 8, true);
+  };
+  format(0);
+  if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = ver << 12 | r; for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bit); set(c, a, bit); } }
+  for (let right = size - 1, i = 0; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - v : v;
+      if (!F[y][x] && i < all.length * 8) { M[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; }
+    }
+  }
+  const inv = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const mask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && inv[m](x, y)) M[y][x] = !M[y][x]; };
+  const penalty = () => { // runs, 2×2 blocks and dark/light balance
+    let p = 0, dark = 0;
+    for (let a = 0; a < size; a++) for (const line of [M[a], M.map(r => r[a])]) { let run = 1; for (let i = 1; i <= size; i++) { if (i < size && line[i] === line[i - 1]) run++; else { if (run >= 5) p += run - 2; run = 1; } } }
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { if (M[y][x]) dark++; if (x < size - 1 && y < size - 1 && M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) p += 3; }
+    return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+  };
+  let best = 0, bestP = Infinity;
+  for (let m = 0; m < 8; m++) { mask(m); format(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } mask(m); }
+  mask(best); format(best);
+  let d = ''; M.forEach((r, y) => r.forEach((on, x) => { if (on) d += `M${x + 4} ${y + 4}h1v1h-1z`; }));
+  return `<svg viewBox="0 0 ${size + 8} ${size + 8}" role="img" aria-label="Kod QR z linkiem organizatora" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+};
+const saveSY = () => { try { if (SY) localStorage.setItem(SKEY, JSON.stringify(SY)); else localStorage.removeItem(SKEY); } catch {} syncUi(); };
+const syKeys = async sec => ({auth: b32e(await sha('a:' + sec)), k: await aesKey('e:' + sec)});
+const packS = async sec => enc((await syKeys(sec)).k, JSON.stringify({...S, sample: false}));
+const orgLink = () => (BASE || location.href.split('#')[0]) + '#org-' + SY.id + '-' + SY.sec;
+function syncUi() {
+  $('#footT').textContent = !SY ? 'Dane zapisują się tylko w tej przeglądarce. Zrób kopię do pliku albo otwórz Mikołajki na innym urządzeniu, żeby ich nie zgubić.'
+    : SY.dirty ? 'Zapisuję zaszyfrowaną kopię w chmurze…' : 'Zaszyfrowana kopia jest w chmurze. Zmiany zapisują się na wszystkich Twoich urządzeniach.';
+  $('#syncB').textContent = SY ? 'Link do innego urządzenia' : 'Otwórz na innym urządzeniu';
+}
+function syncTouch() {
+  if (!SY || applying) return;
+  gen++; if (!SY.dirty) { SY.dirty = true; saveSY(); }
+  clearTimeout(pushT); pushT = setTimeout(push, Math.max(2000, 15000 - (Date.now() - (push.at || 0))));
+}
+async function push(force) {
+  if (!SY || !SY.dirty) return;
+  if (pushing) { clearTimeout(pushT); pushT = setTimeout(push, 2000); return; }
+  pushing = true; clearTimeout(pushT); push.at = Date.now();
+  const sy = SY, g = gen;
+  try {
+    const r = await api('PUT', '/c/' + sy.id, {base: sy.v, data: await packS(sy.sec), force: !!force}, (await syKeys(sy.sec)).auth);
+    if (SY === sy) { sy.v = r.v; if (gen === g) sy.dirty = false; else pushT = setTimeout(push, 15000); saveSY(); }
+  } catch (e) {
+    if (SY !== sy) {}
+    else if (e.status === 409) { pushing = false; return conflict(e.data); }
+    else if (e.status === 404 || e.status === 403) lostCloud();
+    else pushT = setTimeout(push, 30000);
+  }
+  pushing = false;
+}
+async function applyRemote(v, data) {
+  const d = clean(JSON.parse(await dec((await syKeys(SY.sec)).k, data)));
+  applying = true; S = d; save(); applying = false;
+  SY.v = v; SY.dirty = false; saveSY(); all();
+  if (cur === 'org') { const st = location.hash.split('/')[1]; if (st === 'losy' && !S.draw) goStep('uczestnicy'); }
+}
+async function conflict(remote) {
+  const theirs = await ask('Zmiany z innego urządzenia', 'Na innym urządzeniu zapisano nowszą wersję Mikołajek niż ta tutaj. Którą zostawić?', 'Wczytaj tamtą', 'Zostaw tę');
+  if (!SY) return;
+  if (theirs) { try { await applyRemote(remote.v, remote.data); toast('Wczytano wersję z innego urządzenia.'); } catch { toast('Nie udało się wczytać tamtej wersji.'); } }
+  else { SY.v = remote.v; SY.dirty = true; saveSY(); push(true); }
+}
+function lostCloud() { SY = null; saveSY(); toast('Kopii w chmurze już nie ma. Mikołajki zapisują się tylko na tym urządzeniu.'); }
+async function pull() {
+  if (!SY || pushing) return; pulledAt = Date.now();
+  const sy = SY;
+  try {
+    const r = await api('GET', '/c/' + sy.id, null, (await syKeys(sy.sec)).auth);
+    if (SY !== sy) return;
+    if (r.v > sy.v) { if (sy.dirty) conflict(r); else await applyRemote(r.v, r.data); }
+    else if (sy.dirty) push();
+  } catch (e) { if (SY === sy && (e.status === 404 || e.status === 403)) lostCloud(); }
+}
+async function openOrg(id, sec) {
+  if (SY && SY.id === id) return pull();
+  try {
+    const r = await api('GET', '/c/' + id, null, (await syKeys(sec)).auth);
+    const d = clean(JSON.parse(await dec((await syKeys(sec)).k, r.data)));
+    if (S.people.length && !S.sample && !await ask('Wczytać Mikołajki z linku?', 'Zastąpię dane na tym urządzeniu wersją z chmury. Obecne dane z tego urządzenia znikną.', 'Wczytaj')) return;
+    SY = {id, sec, v: r.v, dirty: false};
+    applying = true; S = d; save(); applying = false; saveSY(); all();
+    toast('Wczytano. Zmiany będą się zapisywać na wszystkich Twoich urządzeniach.');
+    goStep(S.draw ? 'losy' : 'uczestnicy');
+  } catch (e) { toast(e && (e.status === 404 || e.status === 403) ? 'Ten link organizatora już nie działa: kopię w chmurze usunięto albo wygasła.' : 'Nie udało się otworzyć linku. Sprawdź internet i spróbuj ponownie.'); }
+}
+const showSync = () => {
+  const l = orgLink(); $('#sdL').value = l; $('#sdQ').innerHTML = qrSvg(l);
+  $('#sdC').textContent = canShare ? 'Wyślij' : 'Kopiuj';
+  $('#sdlg').classList.add('show'); $('#sdX').focus();
+};
+const closeSync = () => { $('#sdlg').classList.remove('show'); $('#syncB').focus(); };
+$('#syncB').onclick = async () => {
+  if (SY) return showSync();
+  const b = $('#syncB'); b.disabled = true;
+  try {
+    const sec = b32e(rnd(16));
+    const r = await api('POST', '/c', {key: (await syKeys(sec)).auth, data: await packS(sec)});
+    SY = {id: r.id, sec, v: r.v, dirty: false}; saveSY(); showSync();
+  } catch { toast('Nie udało się połączyć z serwerem. Spróbuj za chwilę.'); }
+  b.disabled = false;
+};
+$('#sdC').onclick = () => send(orgLink(), 'Link');
+$('#sdX').onclick = closeSync;
+$('#sdlg').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').classList.contains('show')) closeSync(); });
+$('#sdDel').onclick = async () => {
+  if (!await ask('Usunąć kopię z chmury?', 'Link organizatora przestanie działać, a inne urządzenia przestaną dostawać zmiany. Na tym urządzeniu wszystko zostaje.', 'Usuń z chmury')) return;
+  const sy = SY;
+  try { await api('DELETE', '/c/' + sy.id, null, (await syKeys(sy.sec)).auth); } catch { toast('Nie udało się połączyć z serwerem. Spróbuj za chwilę.'); return; }
+  SY = null; saveSY(); closeSync(); toast('Usunięto kopię z chmury.');
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') push();
+  else if (Date.now() - pulledAt > 10000) pull();
+});
+syncUi();
+if (SY && !/^#?org-/.test(location.hash)) pull();
 
 // snow
 for (const [id, n] of [['#snow0', 60], ['#snow1', 40], ['#snow2', 70]]) {

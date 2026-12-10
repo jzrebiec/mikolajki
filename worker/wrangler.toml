@@ -1,0 +1,12 @@
+name = "mikolajki"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Logs off: nothing about who opened what is kept.
+[observability]
+enabled = false
+
+[[kv_namespaces]]
+binding = "KV"
+id = "b8593fee0e3c4b0a9214dd0c98373811"
