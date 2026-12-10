@@ -417,7 +417,7 @@ html:has(body.v-r),body.v-r{height:100%}
 <script>
 {
 const BASE = '';
-const API = (() => { try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('mikolajki.api')) return localStorage.getItem('mikolajki.api'); } catch {} return 'https://mikolajki.WORKERS_SUBDOMAIN.workers.dev'; })();
+const API = (() => { try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('mikolajki.api')) return localStorage.getItem('mikolajki.api'); } catch {} return 'https://mikolajki.jakubzrebiec.workers.dev'; })();
 // visit counter: only fixed paths are sent, never the address itself (a link holds an encrypted result)
 const gcQ = [];
 const gc = (path, event) => {
